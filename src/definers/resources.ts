@@ -33,7 +33,6 @@ export function defineResource<R extends BlueprintResource>(resourceConfig: Part
  * @param params The parameters for referencing the resource
  * @category Definers
  * @expandType BlueprintCrossStackReferenceResourceConfig
- * @internal
  */
 export function referenceResource({name, type, stack, localName}: BlueprintCrossStackReferenceResourceConfig): BlueprintResource {
   const resource = {
