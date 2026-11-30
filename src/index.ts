@@ -39,6 +39,7 @@ export type {ProjectHandle} from './build/project.js'
 export type {ResourceHandle} from './build/resource.js'
 export type {RobotTokenHandle} from './build/robot-token.js'
 export type {RoleHandle} from './build/role.js'
+export type {StackHandle} from './build/stack.js'
 export type {StudioHandle} from './build/studio.js'
 export type {DocumentWebhookHandle} from './build/webhook.js'
 

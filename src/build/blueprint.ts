@@ -54,6 +54,7 @@ import {ProjectHandle} from './project.js'
 import {ResourceHandle} from './resource.js'
 import {RobotTokenHandle} from './robot-token.js'
 import {RoleHandle} from './role.js'
+import {StackHandle} from './stack.js'
 import {StudioHandle} from './studio.js'
 import {DocumentWebhookHandle} from './webhook.js'
 
@@ -179,6 +180,11 @@ export class BlueprintHandle {
   role(config: BlueprintRoleConfig): RoleHandle {
     this.#resources.push(defineRole(config))
     return new RoleHandle(config.name)
+  }
+
+  /** Creates a handle to reference another stack. */
+  stack(nameOrId: string): StackHandle {
+    return new StackHandle(nameOrId, this.#resources)
   }
 
   /** Adds a Studio. See {@link defineStudio}. */

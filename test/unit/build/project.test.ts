@@ -70,7 +70,12 @@ describe('ProjectHandle', () => {
 
     project.robotToken({name: 'ci-robot', memberships: [{roleNames: ['editor']}]})
 
-    expect(resources[0]).toMatchObject({type: 'sanity.access.robot', resourceType: 'project', resourceId: projectReference})
+    expect(resources[0]).toMatchObject({
+      type: 'sanity.access.robot',
+      resourceType: 'project',
+      resourceId: projectReference,
+      memberships: [{resourceType: 'project', resourceId: projectReference, roleNames: ['editor']}],
+    })
     expect(getCollectedErrors()).toStrictEqual([])
   })
 

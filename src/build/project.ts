@@ -21,7 +21,7 @@ import type {
 } from '../types/functions/index.js'
 import type {BlueprintPermissionConfig} from '../types/permissions.js'
 import type {BlueprintResource} from '../types/resources.js'
-import type {BlueprintRobotTokenConfig} from '../types/robotTokens.js'
+import type {BlueprintRobotTokenConfig, RobotTokenMembership} from '../types/robotTokens.js'
 import type {BlueprintRoleConfig} from '../types/roles.js'
 import type {BlueprintStudioConfig} from '../types/studios.js'
 import type {BlueprintDocumentWebhookConfig} from '../types/webhooks.js'
@@ -96,8 +96,19 @@ export class ProjectHandle extends AbstractHandle {
   }
 
   /** Adds a robot token to the project. See {@link defineRobotToken}. The project sets `resourceType` and `resourceId`. */
-  robotToken(config: Omit<BlueprintRobotTokenConfig, 'resourceType' | 'resourceId'>): RobotTokenHandle {
-    this.#resources.push(defineRobotToken({...config, resourceType: 'project', resourceId: this.reference()}))
+  robotToken(
+    config: Omit<BlueprintRobotTokenConfig, 'resourceType' | 'resourceId' | 'memberships'> & {
+      memberships: Omit<RobotTokenMembership, 'resourceType' | 'resourceId'>[]
+    },
+  ): RobotTokenHandle {
+    this.#resources.push(
+      defineRobotToken({
+        ...config,
+        resourceType: 'project',
+        resourceId: this.reference(),
+        memberships: config.memberships.map((m) => ({...m, resourceType: 'project', resourceId: this.reference()})),
+      }),
+    )
     return new RobotTokenHandle(config.name)
   }
 
