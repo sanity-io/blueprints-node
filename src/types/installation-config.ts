@@ -74,36 +74,17 @@ export interface BlueprintMediaLibraryConfigResource extends BlueprintInstallati
 }
 
 /**
- * Represents an organization's Dashboard configuration resource.
+ * A union of every singleton installation config resource, discriminated by `appType`.
  *
  * This feature is subject to breaking changes.
  *
  * @remarks
- * An organization has one Dashboard, so this resource carries no application
- * identity of its own. The provider resolves the organization's Dashboard at
- * deploy time.
+ * Media Library is the only member today; additional installation configs are
+ * added to this union.
  * @beta
  * @category Resource Types
  */
-export interface BlueprintDashboardConfigResource extends BlueprintInstallationConfigResourceBase {
-  /** The target installation this config applies to. Set by the definer. */
-  appType: 'dashboard'
-
-  /** The location of the configuration file, relative to the blueprint file. Default-exports a `defineDashboardConfig(...)` call. */
-  src: string
-
-  /** Module federation manifest */
-  mfManifest?: Record<string, unknown>
-}
-
-/**
- * A union of every singleton installation config resource, discriminated by `appType`.
- *
- * This feature is subject to breaking changes.
- * @beta
- * @category Resource Types
- */
-export type BlueprintInstallationConfigResource = BlueprintMediaLibraryConfigResource | BlueprintDashboardConfigResource
+export type BlueprintInstallationConfigResource = BlueprintMediaLibraryConfigResource
 
 /**
  * Configuration for a singleton Media Library configuration resource.
@@ -112,11 +93,3 @@ export type BlueprintInstallationConfigResource = BlueprintMediaLibraryConfigRes
  * @interface
  */
 export type BlueprintMediaLibraryConfigConfig = Omit<BlueprintMediaLibraryConfigResource, 'type' | 'appType'>
-
-/**
- * Configuration for an organization's Dashboard configuration resource.
- * @beta
- * @category Resource Types
- * @interface
- */
-export type BlueprintDashboardConfigConfig = Pick<BlueprintDashboardConfigResource, 'src'>
