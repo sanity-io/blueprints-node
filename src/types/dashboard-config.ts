@@ -20,6 +20,9 @@ export interface BlueprintDashboardConfigResource extends BlueprintResource {
 
   /** The location of the configuration file, relative to the blueprint file. Default-exports a `defineDashboardConfig(...)` call. */
   src: string
+
+  /** The config contract version of the CLI that built the config. Populated during deployment. */
+  version?: string
 }
 
 /**
