@@ -6,6 +6,7 @@ import {
   defineContextKnowledgeBase,
   defineContextMcpEndpoint,
   defineCorsOrigin,
+  defineDashboard,
   defineDataset,
   defineDocumentFunction,
   defineDocumentWebhook,
@@ -30,6 +31,7 @@ import {
   validateContextKnowledgeBase,
   validateContextMcpEndpoint,
   validateCorsOrigin,
+  validateDashboardConfig,
   validateDataset,
   validateDocumentFunction,
   validateDocumentWebhook,
@@ -73,6 +75,14 @@ describe('package imports', () => {
 
   it('should import defineWebWorker', () => {
     expect(defineWebWorker).toBeInstanceOf(Function)
+  })
+
+  it('should import defineDashboard', () => {
+    expect(defineDashboard).toBeInstanceOf(Function)
+  })
+
+  it('should import validateDashboardConfig', () => {
+    expect(validateDashboardConfig).toBeInstanceOf(Function)
   })
 
   it('should import defineMediaLibraryConfig', () => {

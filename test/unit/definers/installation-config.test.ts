@@ -64,3 +64,29 @@ describe('defineMediaLibraryConfig', () => {
     expect(index.validateMediaLibraryConfig(resource)).toStrictEqual([])
   })
 })
+
+describe('defineDashboard', () => {
+  afterEach(() => {
+    vi.resetAllMocks()
+  })
+
+  test('should throw an error if validateDashboardConfig returns an error', () => {
+    const spy = vi.spyOn(index, 'validateDashboardConfig').mockImplementation(() => [{type: 'test', message: 'this is a test'}])
+    expect(() => defineBlueprintForResource(mediaLibraryConfig.defineDashboard({src: './src/dashboard.ts'}))).toThrow(/this is a test/)
+
+    expect(spy).toHaveBeenCalledOnce()
+  })
+
+  test('should build a valid resource from src alone', () => {
+    const resource = mediaLibraryConfig.defineDashboard({src: './src/dashboard.ts'})
+
+    expect(resource).toStrictEqual({
+      name: 'dashboard',
+      type: 'sanity.installation.config',
+      appType: 'dashboard',
+      root: '.',
+      src: './src/dashboard.ts',
+    })
+    expect(index.validateDashboardConfig(resource)).toStrictEqual([])
+  })
+})

@@ -113,3 +113,30 @@ export function validateMediaLibraryConfig(resource: unknown): BlueprintError[] 
 
   return errors
 }
+
+/**
+ * Validates that the given resource is a valid Dashboard configuration.
+ * @param resource The Dashboard configuration resource
+ * @hidden
+ * @category Validation
+ * @returns A list of validation errors
+ */
+export function validateDashboardConfig(resource: unknown): BlueprintError[] {
+  const errors: BlueprintError[] = validateInstallationConfig(resource, 'Dashboard config')
+
+  if (!resource || typeof resource !== 'object') return errors
+
+  if ('appType' in resource && resource.appType !== 'dashboard') {
+    errors.push({type: 'invalid_value', message: 'Dashboard config appType must be `dashboard`'})
+  }
+
+  if (!('src' in resource) || !resource.src) {
+    errors.push({type: 'missing_parameter', message: 'Dashboard config src is required'})
+  } else if (typeof resource.src !== 'string') {
+    errors.push({type: 'invalid_type', message: 'Dashboard config src must be a string'})
+  } else if (!isReference(resource.src) && !isContainedRelativePath(resource.src)) {
+    errors.push({type: 'invalid_value', message: 'Dashboard config src must be a relative path within the blueprint directory'})
+  }
+
+  return errors
+}

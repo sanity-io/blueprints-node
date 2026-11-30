@@ -1,5 +1,11 @@
 import {describe, expect, test} from 'vitest'
-import {type BlueprintMediaLibraryConfigResource, validateInstallationConfig, validateMediaLibraryConfig} from '../../../src/index.js'
+import {
+  type BlueprintDashboardConfigResource,
+  type BlueprintMediaLibraryConfigResource,
+  validateDashboardConfig,
+  validateInstallationConfig,
+  validateMediaLibraryConfig,
+} from '../../../src/index.js'
 
 const validConfig: BlueprintMediaLibraryConfigResource = {
   type: 'sanity.installation.config',
@@ -156,5 +162,53 @@ describe('validateInstallationConfig', () => {
 
   test('should use the generic label in error messages', () => {
     expect(validateInstallationConfig(undefined)).toContainEqual({type: 'invalid_value', message: 'Installation config must be provided'})
+  })
+})
+
+describe('validateDashboardConfig', () => {
+  const validDashboardConfig: BlueprintDashboardConfigResource = {
+    type: 'sanity.installation.config',
+    name: 'dashboard',
+    appType: 'dashboard',
+    root: '.',
+    src: './src/dashboard.ts',
+  }
+
+  test('should return an error if config is falsey', () => {
+    expect(validateDashboardConfig(undefined)).toContainEqual({type: 'invalid_value', message: 'Dashboard config must be provided'})
+  })
+
+  test('should accept a valid config', () => {
+    expect(validateDashboardConfig(validDashboardConfig)).toStrictEqual([])
+  })
+
+  test('should accept a src that is a reference', () => {
+    expect(validateDashboardConfig({...validDashboardConfig, src: '$.values.dashboardSrc'})).toStrictEqual([])
+  })
+
+  test('should return an error if appType is not dashboard', () => {
+    expect(validateDashboardConfig({...validDashboardConfig, appType: 'media-library'})).toContainEqual({
+      type: 'invalid_value',
+      message: 'Dashboard config appType must be `dashboard`',
+    })
+  })
+
+  test('should return an error if src is not provided', () => {
+    const {src: _src, ...noSrc} = validDashboardConfig
+    expect(validateDashboardConfig(noSrc)).toContainEqual({type: 'missing_parameter', message: 'Dashboard config src is required'})
+  })
+
+  test('should return an error if src is not a string', () => {
+    expect(validateDashboardConfig({...validDashboardConfig, src: 1})).toContainEqual({
+      type: 'invalid_type',
+      message: 'Dashboard config src must be a string',
+    })
+  })
+
+  test('should return an error if src escapes the blueprint directory', () => {
+    expect(validateDashboardConfig({...validDashboardConfig, src: '../dashboard.ts'})).toContainEqual({
+      type: 'invalid_value',
+      message: 'Dashboard config src must be a relative path within the blueprint directory',
+    })
   })
 })
