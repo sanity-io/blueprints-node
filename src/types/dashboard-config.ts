@@ -20,9 +20,6 @@ export interface BlueprintDashboardConfigResource extends BlueprintResource {
 
   /** The location of the configuration file, relative to the blueprint file. Default-exports a `defineDashboardConfig(...)` call. */
   src: string
-
-  /** Module federation manifest */
-  mfManifest?: Record<string, unknown>
 }
 
 /**
