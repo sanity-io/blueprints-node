@@ -13,7 +13,6 @@ describe('defineDashboard', () => {
     expect(defineDashboard({src: './src/dashboard.ts'})).toStrictEqual({
       name: 'dashboard',
       type: 'sanity.dashboard.config',
-      root: '.',
       src: './src/dashboard.ts',
     })
   })

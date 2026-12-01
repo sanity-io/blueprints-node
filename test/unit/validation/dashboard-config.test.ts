@@ -4,13 +4,20 @@ import {type BlueprintDashboardConfigResource, validateDashboardConfig} from '..
 const validConfig: BlueprintDashboardConfigResource = {
   type: 'sanity.dashboard.config',
   name: 'dashboard',
-  root: '.',
   src: './src/dashboard.ts',
 }
 
 describe('validateDashboardConfig', () => {
   test('should accept a src that is a reference', () => {
     expect(validateDashboardConfig({...validConfig, src: '$.values.dashboardSrc'})).toStrictEqual([])
+  })
+
+  test('should return an error if type is not provided', () => {
+    const {type: _type, ...noType} = validConfig
+    expect(validateDashboardConfig(noType)).toContainEqual({
+      type: 'invalid_value',
+      message: 'Dashboard config type must be `sanity.dashboard.config`',
+    })
   })
 
   test('should return an error if src is not provided', () => {

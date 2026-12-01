@@ -7,9 +7,8 @@ import {runValidation} from '../utils/validation.js'
  * Configuring the Dashboard via Blueprints is experimental. This may be subject to breaking changes.
  *
  * @remarks
- * An organization has one Dashboard, so the resource name is fixed and the
- * config builds from the blueprint directory. The provider resolves the
- * organization's Dashboard at deploy time.
+ * An organization has one Dashboard, so the resource name is fixed. The
+ * provider resolves the organization's Dashboard at deploy time.
  *
  * @example
  * ```ts
@@ -28,7 +27,6 @@ export function defineDashboard(config: BlueprintDashboardConfigConfig): Bluepri
   const resource = {
     ...config,
     name: 'dashboard',
-    root: '.',
     type: 'sanity.dashboard.config',
   } satisfies BlueprintDashboardConfigResource
 

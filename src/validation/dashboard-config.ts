@@ -16,16 +16,8 @@ export function validateDashboardConfig(resource: unknown): BlueprintError[] {
 
   const errors: BlueprintError[] = validateResource(resource)
 
-  if ('type' in resource && resource.type !== 'sanity.dashboard.config') {
+  if (!('type' in resource) || resource.type !== 'sanity.dashboard.config') {
     errors.push({type: 'invalid_value', message: 'Dashboard config type must be `sanity.dashboard.config`'})
-  }
-
-  if (!('root' in resource) || !resource.root) {
-    errors.push({type: 'missing_parameter', message: 'Dashboard config root is required'})
-  } else if (typeof resource.root !== 'string') {
-    errors.push({type: 'invalid_type', message: 'Dashboard config root must be a string'})
-  } else if (!isReference(resource.root) && !isContainedRelativePath(resource.root)) {
-    errors.push({type: 'invalid_value', message: 'Dashboard config root must be a relative path within the blueprint directory'})
   }
 
   if (!('src' in resource) || !resource.src) {

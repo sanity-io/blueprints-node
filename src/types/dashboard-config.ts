@@ -15,9 +15,6 @@ import type {BlueprintResource} from '../index.js'
 export interface BlueprintDashboardConfigResource extends BlueprintResource {
   type: 'sanity.dashboard.config'
 
-  /** The config build directory, relative to the blueprint file. Set by the definer. */
-  root: string
-
   /** The location of the configuration file, relative to the blueprint file. Default-exports a `defineDashboardConfig(...)` call. */
   src: string
 
