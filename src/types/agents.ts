@@ -48,6 +48,11 @@ export interface BlueprintAgentResource extends BlueprintResource<BlueprintProje
    */
   robotToken?: string
   /**
+   * Project the agent's Sanity tools use. Defaults to the stack's project.
+   * Set it on an org-scoped blueprint, or to target another project.
+   */
+  projectId?: string
+  /**
    * Dataset the agent's Sanity tools use.
    * @defaultValue 'production'
    */

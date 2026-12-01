@@ -1,4 +1,5 @@
 import type {BlueprintError} from '../types/errors.js'
+import {isReference} from '../utils/validation.js'
 
 /** Slug pattern an agent `name` must match. */
 const AGENT_NAME_SLUG = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
@@ -8,6 +9,9 @@ const AGENT_NAME_MAX_LENGTH = 63
 
 /** Maximum length of an agent `description`. */
 const AGENT_DESCRIPTION_MAX_LENGTH = 255
+
+/** Sanity project ids: lowercase alphanumerics. */
+const PROJECT_ID = /^[a-z0-9]+$/
 
 /** Sanity dataset names: lowercase alphanumerics, `_` and `-`, starting with a letter or digit, at most 64 characters. */
 const DATASET_NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/
@@ -34,7 +38,7 @@ const AGENT_REGIONS = [
  * Validates that the given resource is a valid Agent.
  *
  * @remarks
- * Validates the `name` slug, optional `description`, the `region` allowlist, the `model` shape, and the optional `robotToken` and `dataset`; secrets are presence-checked only.
+ * Validates the `name` slug, optional `description`, the `region` allowlist, the `model` shape, and the optional `robotToken`, `projectId` and `dataset`; secrets are presence-checked only and references skip format checks.
  * @param resource The Agent resource
  * @hidden
  * @category Validation
@@ -89,10 +93,18 @@ export function validateAgent(resource: unknown): BlueprintError[] {
     }
   }
 
+  if ('projectId' in resource && typeof resource.projectId !== 'undefined') {
+    if (typeof resource.projectId !== 'string') {
+      errors.push({type: 'invalid_type', message: '`projectId` must be a string'})
+    } else if (!isReference(resource.projectId) && !PROJECT_ID.test(resource.projectId)) {
+      errors.push({type: 'invalid_format', message: '`projectId` must be lowercase letters and digits'})
+    }
+  }
+
   if ('dataset' in resource && typeof resource.dataset !== 'undefined') {
     if (typeof resource.dataset !== 'string') {
       errors.push({type: 'invalid_type', message: '`dataset` must be a string'})
-    } else if (!DATASET_NAME.test(resource.dataset)) {
+    } else if (!isReference(resource.dataset) && !DATASET_NAME.test(resource.dataset)) {
       errors.push({
         type: 'invalid_format',
         message: '`dataset` must be lowercase letters, digits, `_` or `-`, start with a letter or digit, and be at most 64 characters',
