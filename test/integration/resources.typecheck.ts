@@ -30,6 +30,7 @@ import {
   type BlueprintProjectResourceLifecycle,
   type BlueprintProjectRoleResource,
   type BlueprintPubSubFunctionResource,
+  type BlueprintQueueFunctionConfig,
   type BlueprintQueueFunctionResource,
   type BlueprintResource,
   type BlueprintRoleConfig,
@@ -40,6 +41,7 @@ import {
   type BlueprintStudioResource,
   type BlueprintSyncTagInvalidateFunctionResource,
   type BlueprintSyncTagInvalidateFunctionResourceEvent,
+  type ConcurrencyConfig,
   defineApplication,
   defineAssetSourceView,
   defineContentResource,
@@ -141,7 +143,7 @@ const _durableFunction: BlueprintDurableFunctionResource = {
   src: 'functions/my-durable',
   event: _durableDocumentEvent,
   // TODO: eventually support queue properties once backend supports it
-  // concurrency: 5,
+  // concurrency: {limit: 5},
   // debounce: {window: 10},
 }
 
@@ -182,6 +184,25 @@ const syncTagInvalidateFunction: BlueprintSyncTagInvalidateFunctionResource = de
 const queueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
   name: 'stuff',
 })
+
+const orderedConcurrency: ConcurrencyConfig = {limit: 5, fifo: true, key: 'event.data.documentId'}
+const orderedQueueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
+  name: 'ordered-stuff',
+  concurrency: orderedConcurrency,
+})
+const _concurrencyLimit: number | undefined = orderedQueueFunction.concurrency?.limit
+
+const _numericConcurrency: BlueprintQueueFunctionConfig = {
+  name: 'numeric-concurrency',
+  // @ts-expect-error -- `concurrency` is an object, e.g. `{limit: 5}`
+  concurrency: 5,
+}
+
+const _topLevelFifo: BlueprintQueueFunctionConfig = {
+  name: 'top-level-fifo',
+  // @ts-expect-error -- `fifo` lives on `concurrency`
+  fifo: true,
+}
 
 // a definer accepts durations for `debounce` and returns a resource holding the parsed config
 const debouncedQueueFunction: BlueprintQueueFunctionResource = defineQueueFunction({

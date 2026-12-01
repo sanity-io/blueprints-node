@@ -9,25 +9,34 @@ import {defineFunction} from './index.js'
  * Deploying Queue Functions via Blueprints is experimental. This feature is not available publicly yet.
  *
  * @remarks
- * Using the reasonable defaults of concurrency: 1 and fifo: true.
- * Without `maxAttempts`, a failing message is redelivered until the queue's retention period expires.
+ * Fields left out use the functions service defaults: `concurrency: {limit: 2, fifo: false}` and `maxAttempts: 3`.
+ * Changing `concurrency.fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
+ *
+ * @example
  * ```ts
  * defineQueueFunction({
  *   name: 'send-email',
  * })
  * ```
  *
- * Specifying a concurrency of 5, and giving up on a message after 3 attempts
+ * @example Processing messages one at a time, in order
  * ```ts
  * defineQueueFunction({
- *   name: 'bustin-caches',
- *   concurrency: 5,
- *   fifo: true,
- *   maxAttempts: 3,
+ *   name: 'sync-inventory',
+ *   concurrency: {limit: 1, fifo: true},
  * })
  * ```
  *
- * Starting at most 100 messages per minute, paced per tenant, with bursts of up to 10
+ * @example Keeping each document's messages in order, with up to 5 documents at once
+ * ```ts
+ * defineQueueFunction({
+ *   name: 'bustin-caches',
+ *   concurrency: {limit: 5, fifo: true, key: 'event.data.documentId'},
+ *   maxAttempts: 5,
+ * })
+ * ```
+ *
+ * @example Starting at most 100 messages per minute, paced per tenant, with bursts of up to 10
  * ```ts
  * defineQueueFunction({
  *   name: 'call-rate-limited-api',
@@ -43,7 +52,7 @@ import {defineFunction} from './index.js'
  * @returns The validated queue function resource
  */
 export function defineQueueFunction(functionConfig: BlueprintQueueFunctionConfig): BlueprintQueueFunctionResource {
-  const {concurrency = 1, fifo = true, debounce, event, maxAttempts, throttle} = functionConfig
+  const {concurrency, debounce, event, maxAttempts, throttle} = functionConfig
 
   const functionResource: BlueprintQueueFunctionResource = {
     ...defineFunction(functionConfig, {skipValidation: true}),
@@ -51,7 +60,6 @@ export function defineQueueFunction(functionConfig: BlueprintQueueFunctionConfig
     ...(concurrency !== undefined && {concurrency}),
     ...(debounce !== undefined && {debounce: createDebounceObject(debounce)}),
     ...(event !== undefined && {event}),
-    ...(fifo !== undefined && {fifo}),
     ...(maxAttempts !== undefined && {maxAttempts}),
     ...(throttle !== undefined && {throttle: createThrottleObject(throttle)}),
   }

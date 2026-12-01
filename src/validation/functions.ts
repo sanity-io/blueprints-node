@@ -451,16 +451,7 @@ export function validateQueueFunction(functionResource: unknown): BlueprintError
   }
 
   if ('concurrency' in functionResource) {
-    if (typeof functionResource.concurrency !== 'number') {
-      errors.push({type: 'invalid_type', message: '`concurrency` must be a number'})
-    } else if (functionResource.concurrency < 1) {
-      errors.push({type: 'invalid_type', message: '`concurrency` must be at least 1'})
-    } else if (functionResource.concurrency > 500) {
-      errors.push({type: 'invalid_value', message: '`concurrency` must be less than 500'})
-    }
-  }
-  if ('fifo' in functionResource && typeof functionResource.fifo !== 'boolean') {
-    errors.push({type: 'invalid_type', message: '`fifo` must be a boolean'})
+    errors.push(...validateConcurrencyConfig(functionResource.concurrency))
   }
 
   if ('event' in functionResource && typeof functionResource.event !== 'undefined') {
@@ -561,18 +552,6 @@ export function validateDurableFunction(functionResource: unknown): BlueprintErr
     errors.push({type: 'invalid_value', message: '`type` must be `sanity.function.durable`'})
   }
 
-  if ('concurrency' in functionResource && typeof functionResource.concurrency !== 'number') {
-    errors.push({type: 'invalid_type', message: '`concurrency` must be a number'})
-  }
-
-  if ('concurrency' in functionResource && typeof functionResource.concurrency === 'number' && functionResource.concurrency < 1) {
-    errors.push({type: 'invalid_value', message: '`concurrency` must be at least 1'})
-  }
-
-  if ('concurrency' in functionResource && typeof functionResource.concurrency === 'number' && functionResource.concurrency > 500) {
-    errors.push({type: 'invalid_value', message: '`concurrency` must be less than 500'})
-  }
-
   if ('durableTimeout' in functionResource && typeof functionResource.durableTimeout !== 'number') {
     errors.push({type: 'invalid_type', message: '`durableTimeout` must be a number'})
   }
@@ -590,11 +569,67 @@ export function validateDurableFunction(functionResource: unknown): BlueprintErr
     errors.push(...validateFunctionContentLakeEvent(functionResource.event))
   }
 
-  if ('debounce' in functionResource) {
-    errors.push(...validateDebounceConfig(functionResource.debounce))
+  errors.push(...validateFunction(functionResource))
+
+  return errors
+}
+
+/**
+ * Validates the `concurrency` config of a queue function.
+ * @param concurrency The config to validate
+ * @alpha
+ * @hidden
+ * @category Functions Types
+ * @returns Array of validation errors, empty if valid
+ */
+export function validateConcurrencyConfig(concurrency: unknown): BlueprintError[] {
+  if (concurrency === undefined || concurrency === null) {
+    return [{type: 'invalid_value', message: '`concurrency` must be provided'}]
+  }
+  if (typeof concurrency !== 'object' || Array.isArray(concurrency)) {
+    return [{type: 'invalid_type', message: '`concurrency` must be an object, e.g. `{limit: 5}`'}]
   }
 
-  errors.push(...validateFunction(functionResource))
+  const errors: BlueprintError[] = []
+
+  let limit: number | undefined
+  if (!('limit' in concurrency)) {
+    errors.push({type: 'missing_parameter', message: '`concurrency.limit` must be provided'})
+  } else {
+    const limitErrors = validatePositiveInteger('concurrency.limit', concurrency.limit)
+    errors.push(...limitErrors)
+    if (limitErrors.length === 0 && typeof concurrency.limit === 'number') {
+      if (concurrency.limit > MAX_QUEUE_CONCURRENCY) {
+        errors.push({type: 'invalid_value', message: `\`concurrency.limit\` must be at most ${MAX_QUEUE_CONCURRENCY}`})
+      } else {
+        limit = concurrency.limit
+      }
+    }
+  }
+
+  let fifo = false
+  if ('fifo' in concurrency && concurrency.fifo !== undefined) {
+    if (typeof concurrency.fifo === 'boolean') fifo = concurrency.fifo
+    else errors.push({type: 'invalid_type', message: '`concurrency.fifo` must be a boolean'})
+  }
+
+  const hasKey = 'key' in concurrency && concurrency.key !== undefined
+  if (hasKey) errors.push(...validateKeyPath(concurrency.key))
+
+  // Same wording as the functions service, so the CLI and the API read the same.
+  if (limit === 1 && !fifo) {
+    errors.push({
+      type: 'invalid_value',
+      message:
+        'A `concurrency` limit of 1 needs `fifo: true`. Use `concurrency: {limit: 1, fifo: true}` to process messages one at a time, in order, or a limit of at least 2',
+    })
+  } else if (limit !== undefined && limit > 1 && fifo && !hasKey) {
+    errors.push({
+      type: 'invalid_value',
+      message:
+        '`concurrency.fifo` with a limit above 1 needs a `key`, or messages are still processed one at a time. Add a `key`, or use a limit of 1',
+    })
+  }
 
   return errors
 }
@@ -735,21 +770,21 @@ function validatePositiveInteger(field: string, value: unknown): BlueprintError[
   return []
 }
 
-/**
- * SQS's hard limit on how many times a message can be received before it is moved to a Dead Letter Queue.
- * The functions service may set a lower limit.
- */
-const MAX_QUEUE_ATTEMPTS = 1000
+/** The functions service's limit on how many times a queue message is delivered before it is moved to a Dead Letter Queue. */
+const MAX_QUEUE_ATTEMPTS = 100
+
+/** The functions service's limit on `concurrency.limit`, which follows SQS `MaximumConcurrency` (at most 1000). */
+const MAX_QUEUE_CONCURRENCY = 1000
 
 /**
  * Dotted path into the `{event, context}` envelope a queue feature reads its grouping key from, e.g. `event.data.documentId`.
- * Each segment after the root is a JavaScript identifier, so non-ASCII property names such as `event.data.vær` are allowed.
+ * Matches the functions service: each segment after the root is an ASCII JavaScript identifier.
  */
-const KEY_PATH_PATTERN = /^(context|event)(\.[\p{ID_Start}$_][\p{ID_Continue}$\u200C\u200D]*)+$/u
+const KEY_PATH_PATTERN = /^(context|event)(\.[A-Za-z_$][\w$]*)+$/
 const MAX_KEY_PATH_LENGTH = 256
 
 /**
- * Validates the `key` of a debounce or throttle config.
+ * Validates the `key` of a concurrency, debounce or throttle config.
  * @param key The key to validate
  * @returns Array of validation errors, empty if valid
  */
