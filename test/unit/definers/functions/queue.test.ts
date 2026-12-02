@@ -5,7 +5,7 @@ import * as index from '../../../../src/index.js'
 import {resetCollectedErrors} from '../../../../src/utils/validation.js'
 import {defineBlueprintForResource} from '../../../helpers/index.js'
 
-const baseQueueProps = {concurrency: 420, fifo: true}
+const baseQueueProps = {concurrency: {limit: 5, fifo: true, key: 'event.data._id'}}
 
 describe('defineQueueFunction', () => {
   describe('happy paths', () => {
@@ -83,10 +83,22 @@ describe('defineQueueFunction', () => {
       expect(fn.event).toEqual(event)
     })
 
-    test('should pass through concurrency, fifo and maxAttempts alongside an event', () => {
+    test('should pass through concurrency and maxAttempts alongside an event', () => {
       const event: BlueprintFunctionResourceContentLakeEvent = {type: 'document', on: ['publish']}
-      const fn = defineQueueFunction({name: 'test', event, concurrency: 5, fifo: false, maxAttempts: 3})
-      expect(fn).toMatchObject({event, concurrency: 5, fifo: false, maxAttempts: 3})
+      const fn = defineQueueFunction({name: 'test', event, concurrency: {limit: 5}, maxAttempts: 3})
+      expect(fn).toMatchObject({event, concurrency: {limit: 5}, maxAttempts: 3})
+    })
+
+    test('should pass the concurrency config through unchanged', () => {
+      const concurrency = {limit: 5, fifo: true, key: 'event.data.documentId'}
+      expect(defineQueueFunction({name: 'test', concurrency}).concurrency).toStrictEqual(concurrency)
+      expect(defineQueueFunction({name: 'test', concurrency: {limit: 1, fifo: true}}).concurrency).toStrictEqual({limit: 1, fifo: true})
+    })
+
+    test('should leave concurrency and fifo out when not provided, so the functions service defaults apply', () => {
+      const fn = defineQueueFunction({name: 'test'})
+      expect(fn).not.toHaveProperty('concurrency')
+      expect(fn).not.toHaveProperty('fifo')
     })
 
     test('should omit maxAttempts when not provided', () => {
@@ -114,6 +126,22 @@ describe('defineQueueFunction', () => {
 
     test('should throw if the debounce duration cannot be parsed', () => {
       expect(() => defineQueueFunction({name: 'test', debounce: 'invalid'})).toThrow('Invalid duration: invalid')
+    })
+  })
+
+  describe('concurrency validation', () => {
+    beforeEach(() => {
+      resetCollectedErrors()
+    })
+
+    test('should not report an error for a valid concurrency config', () => {
+      expect(() => defineBlueprintForResource(defineQueueFunction({name: 'test', concurrency: {limit: 1, fifo: true}}))).not.toThrow()
+    })
+
+    test('should report an error for a limit of 1 without fifo', () => {
+      expect(() => defineBlueprintForResource(defineQueueFunction({name: 'test', concurrency: {limit: 1}}))).toThrow(
+        'A `concurrency` limit of 1 needs `fifo: true`',
+      )
     })
   })
 

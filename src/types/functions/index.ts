@@ -51,30 +51,56 @@ interface BlueprintCommonFunctionResource extends BlueprintResource {
 }
 
 /**
- * Configuration used for Queue or Workflow function types.
- * @todo: not implemented
+ * Configuration used for Queue function types.
  * @category Functions Types
  * @alpha
  * @hidden
  */
 interface QueueConfig {
   /**
-   * Maximum number of concurrent invocations in progress from queue to Function
-   * @todo: not implemented, what is the default anyways?
+   * How many messages run at once, and whether they run in order.
+   * @defaultValue `{limit: 2, fifo: false}`
    */
-  concurrency?: number
+  concurrency?: ConcurrencyConfig
   /**
    * Debounce configuration, with any durations already resolved to seconds.
    * Definers accept the wider {@link DebounceInput} and parse it into this shape.
    */
   debounce?: DebounceConfig
+}
+
+/**
+ * How many messages a Queue function runs at once, and if they are processed in order.
+ *
+ * - `{limit: 1, fifo: true}` processes messages one at a time, in order.
+ * - `{limit: 5, fifo: true, key: 'event.data.documentId'}` keeps messages with the same key in order,
+ *   while up to 5 keys run at once, so one busy key doesn't delay the others.
+ * - `{limit: 5}` processes up to 5 messages at once, with no order guarantees.
+ *
+ * A `limit` of 1 needs `fifo: true`, and `fifo` with a `limit` above 1 needs a `key`.
+ *
+ * Changing `fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
+ * @category Functions Types
+ * @alpha
+ * @hidden
+ */
+export interface ConcurrencyConfig {
   /**
-   * By default, queues employ at-least once delivery. When set to `true`, employs first-in-first-out ordering and exactly-once delivery.
-   * FIFO queues have a lower transaction-per-second limit.
-   * @todo: not implemented
-   * @default `false`
+   * Maximum number of messages processed at once, from 1 to 1000.
+   * A limit of 1 needs `fifo: true`.
+   */
+  limit: number
+  /**
+   * Process messages in order: one at a time with a `limit` of 1, or in order per `key` with a higher limit.
+   * Changing this on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
+   * @defaultValue `false`
    */
   fifo?: boolean
+  /**
+   * Dotted path into `{event, context}`, e.g. `event.data.documentId`; messages with the same value are processed in order.
+   * Required when `fifo` is `true` and `limit` is above 1.
+   */
+  key?: string
 }
 
 /**
@@ -231,9 +257,9 @@ export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionRes
   /** Optional Content Lake event source that triggers the function */
   event?: BlueprintFunctionResourceContentLakeEvent
   /**
-   * Total delivery attempts per message, at most 1000: `1` delivers once and never retries, `3` delivers once and retries twice.
+   * Total delivery attempts per message, at most 100: `1` delivers once and never retries, `3` delivers once and retries twice.
    * Messages that use up their attempts are moved to a Dead Letter Queue.
-   * When omitted, a message is redelivered until the queue's retention period expires.
+   * @defaultValue `3`, applied by the functions service when omitted
    */
   maxAttempts?: number
   /**

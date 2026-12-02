@@ -652,12 +652,11 @@ describe('validateQueueFunction', () => {
       })
       expect(errors).toStrictEqual([])
     })
-    test('should accept a valid queue function with default event properties', () => {
+    test('should accept a queue function that processes messages one at a time, in order', () => {
       const errors = functions.validateQueueFunction({
         name: 'test',
         type: 'sanity.function.queue',
-        concurrency: 1,
-        fifo: true,
+        concurrency: {limit: 1, fifo: true},
       })
       expect(errors).toStrictEqual([])
     })
@@ -665,8 +664,7 @@ describe('validateQueueFunction', () => {
       const errors = functions.validateQueueFunction({
         name: 'test',
         type: 'sanity.function.queue',
-        concurrency: 5,
-        fifo: false,
+        concurrency: {limit: 5, fifo: true, key: 'event.data.documentId'},
       })
       expect(errors).toStrictEqual([])
     })
@@ -803,58 +801,16 @@ describe('validateQueueFunction', () => {
         message: '`resource` is required for a media library function',
       })
     })
-    test('should return an error if concurrency is invalid', () => {
-      let errors = functions.validateQueueFunction({
-        name: 'test',
-        type: 'sanity.function.queue',
-        concurrency: {},
-        fifo: true,
-      })
-      expect(errors).toContainEqual({
+    test('should validate the concurrency config of a queue function', () => {
+      const base = {name: 'test', type: 'sanity.function.queue'}
+      expect(functions.validateQueueFunction({...base, concurrency: 5})).toContainEqual({
         type: 'invalid_type',
-        message: '`concurrency` must be a number',
+        message: '`concurrency` must be an object, e.g. `{limit: 5}`',
       })
-      errors = functions.validateQueueFunction({
-        name: 'test',
-        type: 'sanity.function.queue',
-        concurrency: 'five',
-        fifo: true,
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`concurrency` must be a number',
-      })
-      errors = functions.validateQueueFunction({
-        name: 'test',
-        type: 'sanity.function.queue',
-        concurrency: 0,
-        fifo: true,
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`concurrency` must be at least 1',
-      })
-    })
-    test('should return an error if fifo is invalid', () => {
-      let errors = functions.validateQueueFunction({
-        name: 'test',
-        type: 'sanity.function.queue',
-        concurrency: 1,
-        fifo: 'true',
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`fifo` must be a boolean',
-      })
-      errors = functions.validateQueueFunction({
-        name: 'test',
-        type: 'sanity.function.queue',
-        concurrency: 1,
-        fifo: 'yes',
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`fifo` must be a boolean',
+      expect(functions.validateQueueFunction({...base, concurrency: {limit: 1}})).toContainEqual({
+        type: 'invalid_value',
+        message:
+          'A `concurrency` limit of 1 needs `fifo: true`. Use `concurrency: {limit: 1, fifo: true}` to process messages one at a time, in order, or a limit of at least 2',
       })
     })
     test('should return an error if maxAttempts is not a whole number of at least 1', () => {
@@ -870,12 +826,12 @@ describe('validateQueueFunction', () => {
         })
       }
     })
-    test('should return an error if maxAttempts is more than 1000', () => {
+    test('should return an error if maxAttempts is more than 100', () => {
       const base = {name: 'test', type: 'sanity.function.queue'}
-      expect(functions.validateQueueFunction({...base, maxAttempts: 1000})).toStrictEqual([])
-      expect(functions.validateQueueFunction({...base, maxAttempts: 1001})).toContainEqual({
+      expect(functions.validateQueueFunction({...base, maxAttempts: 100})).toStrictEqual([])
+      expect(functions.validateQueueFunction({...base, maxAttempts: 101})).toContainEqual({
         type: 'invalid_value',
-        message: '`maxAttempts` must be at most 1000',
+        message: '`maxAttempts` must be at most 100',
       })
     })
     test('should validate the throttle config of a queue function', () => {
@@ -943,104 +899,6 @@ describe('validateDurableFunction', () => {
       expect(errors).toContainEqual({
         type: 'invalid_value',
         message: '`event.type` must be either `document`, `sync-tag-invalidate`, or `media-library`',
-      })
-    })
-
-    test('should return an error if concurrency is not a number', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.workflow',
-        concurrency: 'invalid',
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`concurrency` must be a number',
-      })
-    })
-
-    test('should return an error if concurrency is less than 1', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        concurrency: 0,
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_value',
-        message: '`concurrency` must be at least 1',
-      })
-    })
-
-    test('should return an error if concurrency is greater than 500', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.workflow',
-        concurrency: 600,
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_value',
-        message: '`concurrency` must be less than 500',
-      })
-    })
-
-    test('should return an error if debounce is not a valid duration', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        event: {type: 'document', filter: "_type == 'article'"},
-        debounce: 'invalid',
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_value',
-        message: '`debounce` must be a valid duration',
-      })
-    })
-
-    test('should accept a debounce given as a duration string', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        event: {type: 'document', filter: "_type == 'article'"},
-        debounce: '30s',
-      })
-      expect(errors).toEqual([])
-    })
-
-    test('should return an error if a debounce duration is out of range', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        event: {type: 'document', filter: "_type == 'article'"},
-        debounce: '0 hours',
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_value',
-        message: '`window` must be greater than 1 second',
-      })
-    })
-
-    test('should return an error if debounce key is set and not a string', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        event: {type: 'document', filter: "_type == 'article'"},
-        debounce: {window: 1, key: 123},
-      })
-      expect(errors).toContainEqual({
-        type: 'invalid_type',
-        message: '`key` must be a string',
-      })
-    })
-
-    test('should return an error if debounce key is set but debounce window is empty', () => {
-      const errors = functions.validateDurableFunction({
-        name: 'test',
-        type: 'sanity.function.durable',
-        event: {type: 'document', filter: "_type == 'article'"},
-        debounce: {key: 'event.data._id'},
-      })
-      expect(errors).toContainEqual({
-        type: 'missing_parameter',
-        message: '`window` must be provided',
       })
     })
 
@@ -1384,14 +1242,125 @@ describe('validateThrottleConfig', () => {
       ])
     })
 
-    test('should accept a key path with non-ASCII property names', () => {
-      expect(functions.validateThrottleConfig({limit: 10, period: 60, key: 'event.data.vær'})).toStrictEqual([])
-      expect(functions.validateDebounceConfig({window: 1, key: 'event.data.名前'})).toStrictEqual([])
-      expect(functions.validateDebounceConfig({window: 1, key: 'event.données.ключ'})).toStrictEqual([])
+    test('should return an error if a key path has non-ASCII property names, as the functions service rejects them', () => {
+      const expected = {
+        type: 'invalid_format',
+        message: '`key` must be a dotted path starting with `event.` or `context.`, e.g. `event.data.documentId`',
+      }
+      expect(functions.validateThrottleConfig({limit: 10, period: 60, key: 'event.data.vær'})).toStrictEqual([expected])
+      expect(functions.validateDebounceConfig({window: 1, key: 'event.data.名前'})).toStrictEqual([expected])
+      expect(functions.validateDebounceConfig({window: 1, key: 'event.données.ключ'})).toStrictEqual([expected])
+    })
+
+    test('should accept a key path with `$` and `_` in its property names', () => {
+      expect(functions.validateThrottleConfig({limit: 10, period: 60, key: 'event.data._id'})).toStrictEqual([])
+      expect(functions.validateThrottleConfig({limit: 10, period: 60, key: 'event.data.$ref2'})).toStrictEqual([])
     })
 
     test('should accept a context key path', () => {
       expect(functions.validateThrottleConfig({limit: 10, period: 60, key: 'context.projectId'})).toStrictEqual([])
+    })
+  })
+})
+
+describe('validateConcurrencyConfig', () => {
+  describe('happy paths', () => {
+    test('should accept a limit above 1 without fifo', () => {
+      expect(functions.validateConcurrencyConfig({limit: 2})).toStrictEqual([])
+      expect(functions.validateConcurrencyConfig({limit: 5, fifo: false})).toStrictEqual([])
+    })
+
+    test('should accept a limit of 1 with fifo', () => {
+      expect(functions.validateConcurrencyConfig({limit: 1, fifo: true})).toStrictEqual([])
+    })
+
+    test('should accept fifo with a limit above 1 and a key', () => {
+      expect(functions.validateConcurrencyConfig({limit: 5, fifo: true, key: 'event.data.documentId'})).toStrictEqual([])
+    })
+
+    test('should accept a key without fifo', () => {
+      expect(functions.validateConcurrencyConfig({limit: 5, key: 'context.projectId'})).toStrictEqual([])
+    })
+
+    test('should accept a limit of 1000', () => {
+      expect(functions.validateConcurrencyConfig({limit: 1000})).toStrictEqual([])
+    })
+  })
+
+  describe('sad paths', () => {
+    test('should return an error if the config is undefined or null', () => {
+      const expected = [{type: 'invalid_value', message: '`concurrency` must be provided'}]
+      expect(functions.validateConcurrencyConfig(undefined)).toStrictEqual(expected)
+      expect(functions.validateConcurrencyConfig(null)).toStrictEqual(expected)
+    })
+
+    test('should return an error if the config is not an object', () => {
+      const expected = [{type: 'invalid_type', message: '`concurrency` must be an object, e.g. `{limit: 5}`'}]
+      expect(functions.validateConcurrencyConfig(5)).toStrictEqual(expected)
+      expect(functions.validateConcurrencyConfig('five')).toStrictEqual(expected)
+      expect(functions.validateConcurrencyConfig([5])).toStrictEqual(expected)
+    })
+
+    test('should return an error if limit is missing', () => {
+      expect(functions.validateConcurrencyConfig({fifo: true})).toStrictEqual([
+        {type: 'missing_parameter', message: '`concurrency.limit` must be provided'},
+      ])
+    })
+
+    test('should return an error if limit is not a whole number of at least 1', () => {
+      expect(functions.validateConcurrencyConfig({limit: '5'})).toStrictEqual([
+        {type: 'invalid_type', message: '`concurrency.limit` must be a number'},
+      ])
+      for (const limit of [0, -1, 2.5]) {
+        expect(functions.validateConcurrencyConfig({limit})).toStrictEqual([
+          {type: 'invalid_value', message: '`concurrency.limit` must be a whole number of at least 1'},
+        ])
+      }
+    })
+
+    test('should return an error if limit is more than 1000', () => {
+      expect(functions.validateConcurrencyConfig({limit: 1001})).toStrictEqual([
+        {type: 'invalid_value', message: '`concurrency.limit` must be at most 1000'},
+      ])
+    })
+
+    test('should return an error if fifo is not a boolean', () => {
+      expect(functions.validateConcurrencyConfig({limit: 1, fifo: 'true'})).toContainEqual({
+        type: 'invalid_type',
+        message: '`concurrency.fifo` must be a boolean',
+      })
+    })
+
+    test('should return an error if key is not an event or context dotted path', () => {
+      expect(functions.validateConcurrencyConfig({limit: 5, fifo: true, key: 'data.documentId'})).toStrictEqual([
+        {
+          type: 'invalid_format',
+          message: '`key` must be a dotted path starting with `event.` or `context.`, e.g. `event.data.documentId`',
+        },
+      ])
+      expect(functions.validateConcurrencyConfig({limit: 5, fifo: true, key: 'event.data.vær'})).toHaveLength(1)
+    })
+
+    test('should return an error for a limit of 1 without fifo', () => {
+      const expected = [
+        {
+          type: 'invalid_value',
+          message:
+            'A `concurrency` limit of 1 needs `fifo: true`. Use `concurrency: {limit: 1, fifo: true}` to process messages one at a time, in order, or a limit of at least 2',
+        },
+      ]
+      expect(functions.validateConcurrencyConfig({limit: 1})).toStrictEqual(expected)
+      expect(functions.validateConcurrencyConfig({limit: 1, fifo: false})).toStrictEqual(expected)
+    })
+
+    test('should return an error for fifo with a limit above 1 and no key', () => {
+      expect(functions.validateConcurrencyConfig({limit: 5, fifo: true})).toStrictEqual([
+        {
+          type: 'invalid_value',
+          message:
+            '`concurrency.fifo` with a limit above 1 needs a `key`, or messages are still processed one at a time. Add a `key`, or use a limit of 1',
+        },
+      ])
     })
   })
 })
