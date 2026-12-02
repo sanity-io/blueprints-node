@@ -75,7 +75,7 @@ interface QueueConfig {
  * - `{limit: 1, fifo: true}` processes messages one at a time, in order.
  * - `{limit: 5, fifo: true, key: 'event.data.documentId'}` keeps messages with the same key in order,
  *   while up to 5 keys run at once, so one busy key doesn't delay the others.
- * - `{limit: 5}` processes up to 5 messages at once, in no particular order.
+ * - `{limit: 5}` processes up to 5 messages at once, with no order guarantees.
  *
  * A `limit` of 1 needs `fifo: true`, and `fifo` with a `limit` above 1 needs a `key`.
  *
