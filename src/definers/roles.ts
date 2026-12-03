@@ -53,7 +53,15 @@ import {runValidation} from '../utils/validation.js'
  * @expandType BlueprintRoleConfig
  * @returns The role resource
  */
-export function defineRole(parameters: BlueprintRoleConfig, options?: {skipValidation?: boolean}): BlueprintRoleResource {
+export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResource {
+  const roleResource = buildRoleResource(parameters)
+
+  runValidation(() => validateRole(roleResource))
+
+  return roleResource
+}
+
+function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResource {
   const roleResource: BlueprintRoleResource = {
     name: parameters.name,
     type: 'sanity.access.role',
@@ -67,8 +75,6 @@ export function defineRole(parameters: BlueprintRoleConfig, options?: {skipValid
   if (parameters.lifecycle) {
     roleResource.lifecycle = parameters.lifecycle
   }
-
-  if (options?.skipValidation !== true) runValidation(() => validateRole(roleResource))
 
   return roleResource
 }
@@ -123,7 +129,7 @@ export function defineRole(parameters: BlueprintRoleConfig, options?: {skipValid
  * @returns The role resource
  */
 export function defineProjectRole(projectId: string, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
-  const roleResource = defineRole(parameters, {skipValidation: true})
+  const roleResource = buildRoleResource(parameters)
 
   const projectRoleResource: BlueprintProjectRoleResource = {
     ...roleResource,
