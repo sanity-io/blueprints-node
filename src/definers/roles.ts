@@ -76,7 +76,7 @@ export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResour
 
   const roleResource = buildRoleResource(parameters)
 
-  runValidation(() => validateRole(roleResource))
+  runValidation(roleResource, () => validateRole(roleResource))
 
   return roleResource
 }
@@ -106,7 +106,7 @@ function defineRoleInProject(project: string, parameters: BlueprintRoleConfig): 
     resourceId: project,
   }
 
-  runValidation(() => validateProjectRole(projectRoleResource))
+  runValidation(projectRoleResource, () => validateProjectRole(projectRoleResource))
 
   return projectRoleResource
 }

@@ -1,5 +1,5 @@
 import type {BlueprintError} from '../index.js'
-import {getCollectedErrors, resetCollectedErrors} from '../utils/validation.js'
+import {getValidationErrors} from '../utils/validation.js'
 
 /**
  * Validates that the given input is a valid Blueprint
@@ -17,11 +17,27 @@ export function validateBlueprint(blueprintConfig: unknown): BlueprintError[] {
     const {resources} = blueprintConfig
 
     if (resources && !Array.isArray(resources)) errors.push({type: 'invalid_format', message: '`resources` must be an array'})
+    else if (Array.isArray(resources)) errors.push(...validateResourceList(resources))
   }
 
-  // add any errors that were collected when definers were called
-  errors.push(...getCollectedErrors())
-  resetCollectedErrors()
-
   return errors
+}
+
+/**
+ * Collects the errors that the definers recorded for each resource, prefixed with the name of the resource they belong to.
+ * @param resources The resources of the blueprint
+ * @returns A list of validation errors
+ */
+function validateResourceList(resources: unknown[]): BlueprintError[] {
+  return resources.flatMap((resource, index) => {
+    const label = resourceLabel(resource, index)
+    return getValidationErrors(resource).map((error) => ({...error, message: `${label}: ${error.message}`}))
+  })
+}
+
+function resourceLabel(resource: unknown, index: number): string {
+  if (typeof resource === 'object' && resource !== null && 'name' in resource && typeof resource.name === 'string' && resource.name) {
+    return `\`${resource.name}\``
+  }
+  return `\`resources[${index}]\``
 }

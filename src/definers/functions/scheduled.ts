@@ -71,7 +71,7 @@ export function defineScheduledFunction(functionConfig: BlueprintScheduledFuncti
     functionResource.event = cronStringToExplicitEvent(cron)
   }
 
-  runValidation(() => validateScheduledFunction(functionResource))
+  runValidation(functionResource, () => validateScheduledFunction(functionResource))
 
   return functionResource
 }

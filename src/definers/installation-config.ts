@@ -34,7 +34,7 @@ export function defineMediaLibraryConfig(config: BlueprintMediaLibraryConfigConf
     appType: 'media-library',
   } satisfies BlueprintMediaLibraryConfigResource
 
-  runValidation(() => validateMediaLibraryConfig(resource))
+  runValidation(resource, () => validateMediaLibraryConfig(resource))
 
   return resource
 }

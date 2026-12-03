@@ -109,5 +109,5 @@ export function validateResource(resource: unknown, options?: {projectContained?
  * @returns The resource
  */
 export function assertResource(resource: unknown): asserts resource is BlueprintResource {
-  runValidation(() => validateResource(resource))
+  runValidation(resource, () => validateResource(resource))
 }

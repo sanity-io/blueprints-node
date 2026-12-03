@@ -34,8 +34,8 @@ describe('project scope', () => {
     })
     expect(() => defineBlueprint({resources: [robot]})).toThrow(
       [
-        "Robot token `project` can't be combined with `resourceType` or `resourceId`",
-        "Membership `project` can't be combined with `resourceType` or `resourceId`",
+        "`ci-robot`: Robot token `project` can't be combined with `resourceType` or `resourceId`",
+        "`ci-robot`: Membership `project` can't be combined with `resourceType` or `resourceId`",
       ].join('\n'),
     )
   })

@@ -54,7 +54,7 @@ export function defineContextKnowledgeBase(parameters: BlueprintContextKnowledge
     type: 'sanity.context.knowledge-base',
   }
 
-  runValidation(() => validateContextKnowledgeBase(knowledgeBaseResource))
+  runValidation(knowledgeBaseResource, () => validateContextKnowledgeBase(knowledgeBaseResource))
 
   return knowledgeBaseResource
 }
@@ -120,7 +120,7 @@ export function defineContextMcpEndpoint(parameters: BlueprintContextMcpEndpoint
       : parameters.sources,
   }
 
-  runValidation(() => validateContextMcpEndpoint(mcpEndpointResource))
+  runValidation(mcpEndpointResource, () => validateContextMcpEndpoint(mcpEndpointResource))
 
   return mcpEndpointResource
 }

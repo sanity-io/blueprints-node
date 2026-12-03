@@ -48,7 +48,7 @@ export function defineSyncTagInvalidateFunction(
     ...(event?.resource ? {event} : {}),
   }
 
-  runValidation(() => validateSyncTagInvalidateFunction(functionResource))
+  runValidation(functionResource, () => validateSyncTagInvalidateFunction(functionResource))
 
   return functionResource
 }

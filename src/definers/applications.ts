@@ -70,7 +70,7 @@ function viewConfigToResource(view: BlueprintApplicationViewConfig): BlueprintAp
  */
 export function defineWindowView(config: Omit<BlueprintWindowViewConfig, 'surface' | 'type'>): BlueprintWindowViewConfig {
   const view: BlueprintWindowViewConfig = {...config, surface: 'window', type: 'view'}
-  runValidation(() => validateWindowView(viewConfigToResource(view)))
+  runValidation(view, () => validateWindowView(viewConfigToResource(view)))
   return view
 }
 
@@ -96,7 +96,7 @@ export function defineWindowView(config: Omit<BlueprintWindowViewConfig, 'surfac
  */
 export function definePanelView(config: Omit<BlueprintPanelViewConfig, 'surface' | 'type'>): BlueprintPanelViewConfig {
   const view: BlueprintPanelViewConfig = {...config, surface: 'panel', type: 'view'}
-  runValidation(() => validatePanelView(viewConfigToResource(view)))
+  runValidation(view, () => validatePanelView(viewConfigToResource(view)))
   return view
 }
 
@@ -122,7 +122,7 @@ export function definePanelView(config: Omit<BlueprintPanelViewConfig, 'surface'
  */
 export function defineAssetSourceView(config: Omit<BlueprintAssetSourceViewConfig, 'surface' | 'type'>): BlueprintAssetSourceViewConfig {
   const view: BlueprintAssetSourceViewConfig = {...config, surface: 'asset-source', type: 'view'}
-  runValidation(() => validateAssetSourceView(viewConfigToResource(view)))
+  runValidation(view, () => validateAssetSourceView(viewConfigToResource(view)))
   return view
 }
 
@@ -149,7 +149,7 @@ export function defineAssetSourceView(config: Omit<BlueprintAssetSourceViewConfi
  */
 export function defineTileView(config: Omit<BlueprintTileViewConfig, 'surface' | 'type'>): BlueprintTileViewConfig {
   const view: BlueprintTileViewConfig = {...config, surface: 'tile', type: 'view'}
-  runValidation(() => validateTileView(viewConfigToResource(view)))
+  runValidation(view, () => validateTileView(viewConfigToResource(view)))
   return view
 }
 
@@ -175,7 +175,7 @@ export function defineTileView(config: Omit<BlueprintTileViewConfig, 'surface' |
  */
 export function defineWebWorker(config: BlueprintWebWorkerConfig): BlueprintWebWorker {
   const worker: BlueprintWebWorker = {...config, type: 'worker'}
-  runValidation(() => validateWebWorker(worker))
+  runValidation(worker, () => validateWebWorker(worker))
   return worker
 }
 
@@ -243,7 +243,7 @@ export function defineApplication(config: BlueprintApplicationConfig): Blueprint
   if (views && views.length > 0) applicationResource.views = views.map(viewConfigToResource)
   if (webWorkers && webWorkers.length > 0) applicationResource.webWorkers = webWorkers
 
-  runValidation(() => validateApplication(applicationResource))
+  runValidation(applicationResource, () => validateApplication(applicationResource))
 
   return applicationResource
 }

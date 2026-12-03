@@ -54,7 +54,7 @@ export function defineAgent(config: BlueprintAgentConfig): BlueprintAgentResourc
     src: src ?? `agents/${name}`,
   }
 
-  runValidation(() => validateAgent(agentResource))
+  runValidation(agentResource, () => validateAgent(agentResource))
 
   return agentResource
 }
