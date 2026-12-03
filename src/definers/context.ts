@@ -3,6 +3,7 @@ import {
   type BlueprintContextKnowledgeBaseResource,
   type BlueprintContextMcpEndpointConfig,
   type BlueprintContextMcpEndpointResource,
+  type ContextMcpEndpointSource,
   validateContextKnowledgeBase,
   validateContextMcpEndpoint,
 } from '../index.js'
@@ -105,6 +106,21 @@ export function defineContextKnowledgeBase(parameters: BlueprintContextKnowledge
  *   sources: [{type: 'dataset', id: 'abc123.production', workspace: 'marketing', perspective: 'drafts', semanticSearch: false}],
  * })
  * ```
+ *
+ * @example A dataset in the blueprint
+ * ```ts
+ * const project = defineProject({name: 'my-project'})
+ * const dataset = defineDataset({name: 'production', project})
+ * // The endpoint needs a deployed Studio for the dataset, so agents can read its schema
+ * const studio = defineStudio({name: 'studio', root: 'studio', project})
+ *
+ * defineContextMcpEndpoint({
+ *   name: 'support-agent',
+ *   title: 'Support agent',
+ *   sources: [{type: 'dataset', id: dataset, perspective: 'drafts'}],
+ *   lifecycle: {dependsOn: [studio]},
+ * })
+ * ```
  * @param parameters The MCP endpoint configuration
  * @public
  * @beta
@@ -118,16 +134,25 @@ export function defineContextMcpEndpoint(parameters: BlueprintContextMcpEndpoint
   const mcpEndpointResource: BlueprintContextMcpEndpointResource = {
     ...rest,
     type: 'sanity.context.mcp',
-    // Malformed sources pass through untouched, so validation reports them instead of throwing here.
-    sources: Array.isArray(sources)
-      ? sources.map((source) =>
-          source?.type === 'sanity.context.knowledge-base' ? {type: 'knowledge-base', id: toReference(source)} : source,
-        )
-      : sources,
+    sources: Array.isArray(sources) ? sources.map(toMcpEndpointSource) : sources,
   }
   if (lifecycle) mcpEndpointResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(mcpEndpointResource, () => validateContextMcpEndpoint(mcpEndpointResource))
 
   return mcpEndpointResource
+}
+
+/**
+ * Turns knowledge base and dataset resources into the sources the endpoint serves. Malformed sources pass through
+ * untouched, so validation reports them instead of throwing here.
+ * @param source A source, or the resource to serve
+ * @returns The source of the endpoint resource
+ */
+function toMcpEndpointSource(source: BlueprintContextMcpEndpointConfig['sources'][number]): ContextMcpEndpointSource {
+  if (typeof source !== 'object' || source === null) return source
+  if (source.type === 'sanity.context.knowledge-base') return {type: 'knowledge-base', id: toReference(source)}
+  if (source.type === 'sanity.project.dataset') return {type: 'dataset', id: toReference(source, 'resourceId')}
+  if (source.type === 'dataset') return {...source, id: toReference(source.id, 'resourceId')}
+  return source
 }
