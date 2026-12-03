@@ -40,13 +40,10 @@ import {runValidation} from '../utils/validation.js'
  * @returns The webhook resource
  */
 export function defineDocumentWebhook(parameters: BlueprintDocumentWebhookConfig): BlueprintDocumentWebhookResource {
-  // default the display name
-  if (!parameters.displayName) {
-    parameters.displayName = parameters.name.substring(0, 100)
-  }
-
   const webhookResource: BlueprintDocumentWebhookResource = {
     ...parameters,
+    // default the display name
+    displayName: parameters.displayName || parameters.name.substring(0, 100),
     type: 'sanity.project.webhook',
   }
 
