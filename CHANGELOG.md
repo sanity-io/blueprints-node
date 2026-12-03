@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.0](https://github.com/sanity-io/blueprints-node/compare/v0.37.0...v0.38.0) (2026-12-03)
+
+
+### Features
+
+* let Context MCP endpoint dataset sources take a dataset resource ([#230](https://github.com/sanity-io/blueprints-node/issues/230)) ([f666f23](https://github.com/sanity-io/blueprints-node/commit/f666f2334860e54f5f12a59bfa715308a2e49e16))
+* **resolve:** add readDeployedStack and mergeDeployedStack ([#231](https://github.com/sanity-io/blueprints-node/issues/231)) ([d449c62](https://github.com/sanity-io/blueprints-node/commit/d449c62688b8aac6174ea9c222a336c142ba6cb2))
+
 ## [0.37.0](https://github.com/sanity-io/blueprints-node/compare/v0.36.0...v0.37.0) (2026-12-03)
 
 
