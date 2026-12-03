@@ -47,7 +47,7 @@ export function defineDataset(parameters: BlueprintDatasetConfig): BlueprintData
     type: 'sanity.project.dataset',
   }
 
-  runValidation(() => validateDataset(datasetResource))
+  runValidation(datasetResource, () => validateDataset(datasetResource))
 
   return datasetResource
 }

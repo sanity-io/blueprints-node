@@ -35,7 +35,7 @@ export function defineCorsOrigin(parameters: BlueprintCorsOriginConfig): Bluepri
     type: 'sanity.project.cors',
   }
 
-  runValidation(() => validateCorsOrigin(corsResource))
+  runValidation(corsResource, () => validateCorsOrigin(corsResource))
 
   return corsResource
 }

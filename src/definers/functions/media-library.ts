@@ -72,7 +72,7 @@ export function defineMediaLibraryAssetFunction(
     event: buildMediaLibraryFunctionEvent(event),
   }
 
-  runValidation(() => validateMediaLibraryAssetFunction(functionResource))
+  runValidation(functionResource, () => validateMediaLibraryAssetFunction(functionResource))
 
   return functionResource
 }

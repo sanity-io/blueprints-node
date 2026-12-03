@@ -1,5 +1,5 @@
 import {type Blueprint, type BlueprintModule, type BlueprintsApiConfig, validateBlueprint} from '../index.js'
-import {runValidation} from '../utils/validation.js'
+import {formatErrors} from '../utils/validation.js'
 
 /**
  * Define a Blueprint to manage Sanity resources
@@ -31,7 +31,8 @@ import {runValidation} from '../utils/validation.js'
 export function defineBlueprint(blueprintConfig: Partial<Blueprint> & Partial<BlueprintsApiConfig>): BlueprintModule {
   const {organizationId, projectId, stackId, blueprintVersion, resources, values, outputs} = blueprintConfig
 
-  runValidation(() => validateBlueprint(blueprintConfig), {throwError: true})
+  const errors = validateBlueprint(blueprintConfig)
+  if (errors.length > 0) throw new Error(formatErrors(errors))
 
   function blueprint(): Blueprint {
     return {

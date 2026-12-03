@@ -65,7 +65,7 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
     robotResource.resourceId = project
   }
 
-  runValidation(() => [
+  runValidation(robotResource, () => [
     ...validateProjectScope(parameters, 'Robot token'),
     ...(Array.isArray(memberships) ? memberships.flatMap((membership) => validateProjectScope(membership, 'Membership')) : []),
     ...validateRobotToken(robotResource),
