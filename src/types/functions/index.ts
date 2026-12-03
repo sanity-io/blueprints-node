@@ -1,10 +1,13 @@
 import type {BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../../index.js'
 import type {
+  BlueprintDocumentFunctionConfigEvent,
   BlueprintDocumentFunctionResourceEvent,
+  BlueprintFunctionContentLakeEventConfig,
   BlueprintFunctionResourceContentLakeEvent,
   BlueprintMediaLibraryFunctionResourceEvent,
   BlueprintScheduledFunctionConfigEvent,
   BlueprintScheduledFunctionResourceEvent,
+  BlueprintSyncTagInvalidateFunctionConfigEvent,
   BlueprintSyncTagInvalidateFunctionResourceEvent,
 } from './event.js'
 import type {IanaTimezone} from './timezone.js'
@@ -357,7 +360,7 @@ export type BlueprintDocumentFunctionConfig = Omit<
      * Event configuration specifying when and how the function is triggered
      * @defaultValue `{on: ['publish']}`
      */
-    event?: BlueprintDocumentFunctionResourceEvent
+    event?: BlueprintDocumentFunctionConfigEvent
   }
 
 /**
@@ -408,7 +411,7 @@ export type BlueprintScheduledFunctionConfig = Omit<
  */
 export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
   BlueprintSyncTagInvalidateFunctionResource,
-  'type' | 'src' | 'project' | 'robotToken' | 'lifecycle'
+  'type' | 'src' | 'event' | 'project' | 'robotToken' | 'lifecycle'
 > &
   ProjectFunctionReferenceConfig & {
     /**
@@ -416,6 +419,8 @@ export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
      * @defaultValue `functions/${name}`
      */
     src?: string
+    /** Optional dataset scoping for the function */
+    event?: BlueprintSyncTagInvalidateFunctionConfigEvent
   }
 
 /**
@@ -438,7 +443,7 @@ export type BlueprintQueueFunctionConfig = Omit<
     src?: string
 
     /** Optional event configuration that triggers the queue function */
-    event?: BlueprintFunctionResourceContentLakeEvent
+    event?: BlueprintFunctionContentLakeEventConfig
 
     /** Optional debounce configuration, as a duration or a full config */
     debounce?: DebounceInput
@@ -482,7 +487,7 @@ export type BlueprintDurableConfig = Omit<
     /**
      * Trigger configuration
      */
-    event?: BlueprintFunctionResourceContentLakeEvent
+    event?: BlueprintFunctionContentLakeEventConfig
     /**
      * Total durable execution timeout in seconds.
      * @defaultValue 86_400 (24 hours)

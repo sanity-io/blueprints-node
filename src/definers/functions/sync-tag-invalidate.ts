@@ -3,6 +3,7 @@ import {
   type BlueprintSyncTagInvalidateFunctionResource,
   validateSyncTagInvalidateFunction,
 } from '../../index.js'
+import {toSyncTagInvalidateEvent} from '../../utils/function-events.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineFunction} from './index.js'
 /**
@@ -10,7 +11,7 @@ import {defineFunction} from './index.js'
  *
  * @remarks
  * By default, the event covers all datasets in the function project.
- * Set `event.resource` to scope the event to one dataset.
+ * Set `event.resource` to scope the event to one dataset, either as a dataset resource or as `{type: 'dataset', id: '<projectId>.<datasetName>'}`.
  *
  * @example
  * ```ts
@@ -31,6 +32,16 @@ import {defineFunction} from './index.js'
  *   },
  * })
  * ```
+ *
+ * @example Scoped to a dataset in the blueprint
+ * ```ts
+ * const dataset = defineDataset({name: 'production'})
+ *
+ * defineSyncTagInvalidateFunction({
+ *   name: 'bustin-caches',
+ *   event: {resource: dataset},
+ * })
+ * ```
  * @public
  * @category Definers
  * @expandType BlueprintSyncTagInvalidateFunctionConfig
@@ -45,7 +56,7 @@ export function defineSyncTagInvalidateFunction(
   const functionResource: BlueprintSyncTagInvalidateFunctionResource = {
     ...defineFunction(functionConfig, {skipValidation: true}),
     type: 'sanity.function.sync-tag-invalidate',
-    ...(event?.resource ? {event} : {}),
+    ...(event?.resource ? {event: toSyncTagInvalidateEvent(event)} : {}),
   }
 
   runValidation(functionResource, () => validateSyncTagInvalidateFunction(functionResource))

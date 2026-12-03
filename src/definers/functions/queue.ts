@@ -1,5 +1,6 @@
 import {type BlueprintQueueFunctionConfig, type BlueprintQueueFunctionResource, validateQueueFunction} from '../../index.js'
 import {createDebounceObject} from '../../utils/debounce.js'
+import {toContentLakeEvent} from '../../utils/function-events.js'
 import {createThrottleObject} from '../../utils/throttle.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineFunction} from './index.js'
@@ -59,7 +60,7 @@ export function defineQueueFunction(functionConfig: BlueprintQueueFunctionConfig
     type: 'sanity.function.queue',
     ...(concurrency !== undefined && {concurrency}),
     ...(debounce !== undefined && {debounce: createDebounceObject(debounce)}),
-    ...(event !== undefined && {event}),
+    ...(event !== undefined && {event: toContentLakeEvent(event)}),
     ...(maxAttempts !== undefined && {maxAttempts}),
     ...(throttle !== undefined && {throttle: createThrottleObject(throttle)}),
   }

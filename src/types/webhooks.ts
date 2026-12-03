@@ -39,7 +39,7 @@ export interface BlueprintDocumentWebhookResource extends BlueprintResource<Blue
  * @category Resource Types
  * @interface
  */
-export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResource, 'type' | 'project' | 'lifecycle'> & {
+export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResource, 'type' | 'project' | 'dataset' | 'lifecycle'> & {
   /**
    * The project that contains the webhook: a project resource from {@link defineProject} or {@link referenceProject}, or a
    * project ID.
@@ -47,5 +47,10 @@ export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResour
    * The `project` attribute must be defined if your blueprint is scoped to an organization.
    */
   project?: string | ResourceRef<'sanity.project'>
+  /**
+   * The dataset the webhook listens to: a dataset resource from {@link defineDataset} or {@link referenceDataset}, or the
+   * name of a dataset.
+   */
+  dataset: string | ResourceRef<'sanity.project.dataset'>
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

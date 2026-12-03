@@ -34,6 +34,19 @@ import {runValidation} from '../utils/validation.js'
  *   status: 'enabled',
  * })
  * ```
+ *
+ * @example For a dataset in the blueprint
+ * ```ts
+ * const dataset = defineDataset({name: 'production'})
+ *
+ * defineDocumentWebhook({
+ *   name: 'my-webhook',
+ *   on: ['create'],
+ *   url: 'https://example.com/webhook',
+ *   dataset,
+ *   apiVersion: 'v2026-01-01',
+ * })
+ * ```
  * @param parameters The webhook configuration
  * @public
  * @category Definers
@@ -41,12 +54,13 @@ import {runValidation} from '../utils/validation.js'
  * @returns The webhook resource
  */
 export function defineDocumentWebhook(parameters: BlueprintDocumentWebhookConfig): BlueprintDocumentWebhookResource {
-  const {project, lifecycle, ...rest} = parameters
+  const {project, dataset, lifecycle, ...rest} = parameters
 
   const webhookResource: BlueprintDocumentWebhookResource = {
     ...rest,
     // default the display name
     displayName: parameters.displayName || parameters.name.substring(0, 100),
+    dataset: toReference(dataset),
     type: 'sanity.project.webhook',
   }
   if (project !== undefined) webhookResource.project = toReference(project)

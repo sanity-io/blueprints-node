@@ -62,7 +62,7 @@ export function validateDocumentWebhook(resource: unknown): BlueprintError[] {
   }
 
   // Validate dataset pattern
-  if (!('dataset' in resource)) {
+  if (!('dataset' in resource) || resource.dataset === undefined) {
     errors.push({type: 'missing_parameter', message: 'Webhook dataset is required'})
   } else if (typeof resource.dataset !== 'string') {
     errors.push({type: 'invalid_format', message: 'Dataset must be a string'})
