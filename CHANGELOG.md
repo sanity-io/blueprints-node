@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.36.0](https://github.com/sanity-io/blueprints-node/compare/v0.35.0...v0.36.0) (2026-12-03)
+
+
+### Features
+
+* add `project` to roles and robot tokens ([#222](https://github.com/sanity-io/blueprints-node/issues/222)) ([b90a2c8](https://github.com/sanity-io/blueprints-node/commit/b90a2c8e0df07b05f08956b2d2889ec0e4e9b0c8))
+* add referenceDataset helper function ([#209](https://github.com/sanity-io/blueprints-node/issues/209)) ([48229b9](https://github.com/sanity-io/blueprints-node/commit/48229b98118ce1b7c337563e4a2ceaf99d2648ca))
+* reject duplicate names and references to missing resources ([#221](https://github.com/sanity-io/blueprints-node/issues/221)) ([139b8ab](https://github.com/sanity-io/blueprints-node/commit/139b8ab56ee5655968e926e1d50046fb445cc535))
+
+
+### Bug Fixes
+
+* **ci:** publish to npm with trusted publishing ([#215](https://github.com/sanity-io/blueprints-node/issues/215)) ([60d5e0d](https://github.com/sanity-io/blueprints-node/commit/60d5e0d06f51595dbf95c1d2518bd3ddb99b684e))
+* keep validation errors with the resource they belong to ([#218](https://github.com/sanity-io/blueprints-node/issues/218)) ([735b3fc](https://github.com/sanity-io/blueprints-node/commit/735b3fcdd588614ada028ed1bbc2fd8fe205fdb7))
+* leave build output out of the studio, app and Media Library config types ([#217](https://github.com/sanity-io/blueprints-node/issues/217)) ([5e7bb58](https://github.com/sanity-io/blueprints-node/commit/5e7bb58834345351ec3c2e39e06aa39389bdb18c))
+* stop `defineDocumentWebhook` from changing the object it's given ([#219](https://github.com/sanity-io/blueprints-node/issues/219)) ([14ef308](https://github.com/sanity-io/blueprints-node/commit/14ef3084fc68ad2eafefb21eb9fcf3adef1d2b28))
+
 ## [0.35.0](https://github.com/sanity-io/blueprints-node/compare/v0.34.1...v0.35.0) (2026-11-25)
 
 
