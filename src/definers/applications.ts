@@ -17,6 +17,7 @@ import {
   validateWebWorker,
   validateWindowView,
 } from '../index.js'
+import {toLifecycle} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /** Maps a view `surface` to the view `type` the backend expects. */
@@ -237,9 +238,10 @@ export function defineWebWorker(config: BlueprintWebWorkerConfig): BlueprintWebW
  * @returns The application resource
  */
 export function defineApplication(config: BlueprintApplicationConfig): BlueprintApplicationResource {
-  const {views, webWorkers, slug, ...rest} = config
+  const {views, webWorkers, slug, lifecycle, ...rest} = config
 
   const applicationResource: BlueprintApplicationResource = {...rest, type: 'sanity.application', slug: slug ?? rest.name}
+  if (lifecycle) applicationResource.lifecycle = toLifecycle(lifecycle)
   if (views && views.length > 0) applicationResource.views = views.map(viewConfigToResource)
   if (webWorkers && webWorkers.length > 0) applicationResource.webWorkers = webWorkers
 

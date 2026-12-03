@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from './resources.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from './resources.js'
 
 /**
  * Resource types that robot tokens can be attached to.
@@ -23,9 +23,15 @@ export interface RobotTokenMembership {
  * @expand
  * @interface
  */
-export type RobotTokenMembershipConfig = RobotTokenMembership & {
+export type RobotTokenMembershipConfig = Omit<RobotTokenMembership, 'roleNames'> & {
   /** The ID of the project that the membership belongs to. Sets `resourceType` to `project` and `resourceId` to the project. */
   project?: string
+
+  /**
+   * The roles the robot token has: predefined role names such as `editor`, or roles in the blueprint, as the resource that
+   * {@link defineRole} returns or a `$.resources.<name>` reference
+   */
+  roleNames: Array<string | ResourceRef<'sanity.access.role'>>
 }
 
 /**
@@ -49,7 +55,7 @@ export interface BlueprintRobotTokenResource extends BlueprintResource<Blueprint
  * @category Resource Types
  * @interface
  */
-export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type' | 'label' | 'memberships'> & {
+export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type' | 'label' | 'memberships' | 'lifecycle'> & {
   /**
    * A descriptive label for the robot token and its use case
    * @defaultValue The `name` of the resource
@@ -58,4 +64,5 @@ export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type'
   /** The ID of the project that the robot token belongs to. Sets `resourceType` to `project` and `resourceId` to the project. */
   project?: string
   memberships: RobotTokenMembershipConfig[]
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

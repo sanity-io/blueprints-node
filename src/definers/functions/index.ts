@@ -1,4 +1,5 @@
 import {type BlueprintBaseFunctionConfig, type BlueprintBaseFunctionResource, validateFunction} from '../../index.js'
+import {toLifecycle, toReference} from '../../utils/references.js'
 import {runValidation} from '../../utils/validation.js'
 
 /**
@@ -25,13 +26,13 @@ export function defineFunction(
     timeout,
     memory,
     env,
-    robotToken,
+    robotToken: toReference(robotToken),
     runtime,
   }
 
-  if (options?.scopeType !== 'organization' && project) functionResource.project = project
+  if (options?.scopeType !== 'organization' && project) functionResource.project = toReference(project)
 
-  if (lifecycle) functionResource.lifecycle = lifecycle
+  if (lifecycle) functionResource.lifecycle = toLifecycle(lifecycle)
 
   if (options?.skipValidation !== true) runValidation(functionResource, () => validateFunction(functionResource))
 

@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * Types of events that can trigger a webhook
@@ -39,4 +39,13 @@ export interface BlueprintDocumentWebhookResource extends BlueprintResource<Blue
  * @category Resource Types
  * @interface
  */
-export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResource, 'type'>
+export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResource, 'type' | 'project' | 'lifecycle'> & {
+  /**
+   * The project that contains the webhook: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
+}

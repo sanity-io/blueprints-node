@@ -1,7 +1,7 @@
 import {
   type BlueprintCrossStackReferenceConfig,
+  type BlueprintCrossStackReferenceResource,
   type BlueprintError,
-  type BlueprintResource,
   type BlueprintRobotTokenConfig,
   type BlueprintRobotTokenResource,
   type RobotTokenMembership,
@@ -9,6 +9,7 @@ import {
   referenceResource,
   validateRobotToken,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -27,7 +28,7 @@ import {runValidation} from '../utils/validation.js'
  *
  * @example Cross-resource references
  * ```ts
- * defineRole({
+ * const role = defineRole({
  *   name: 'ci-deploy-role',
  *   title: 'CI Deploy Role',
  *   appliesToRobots: true,
@@ -39,7 +40,7 @@ import {runValidation} from '../utils/validation.js'
  *   name: 'ci-robot',
  *   label: 'CI Deploy Robot',
  *   memberships: [{
- *     roleNames: ['$.resources.ci-deploy-role'],
+ *     roleNames: [role],
  *   }],
  * })
  * ```
@@ -50,7 +51,7 @@ import {runValidation} from '../utils/validation.js'
  * @returns The robot token resource
  */
 export function defineRobotToken(parameters: BlueprintRobotTokenConfig): BlueprintRobotTokenResource {
-  const {project, memberships, ...rest} = parameters
+  const {project, memberships, lifecycle, ...rest} = parameters
   const label = parameters.label || parameters.name
 
   const robotResource: BlueprintRobotTokenResource = {
@@ -64,6 +65,7 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
     robotResource.resourceType = 'project'
     robotResource.resourceId = project
   }
+  if (lifecycle) robotResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(robotResource, () => [
     ...validateProjectScope(parameters, 'Robot token'),
@@ -72,17 +74,6 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
   ])
 
   return robotResource
-}
-
-function toMembership(membership: RobotTokenMembershipConfig): RobotTokenMembership {
-  if (typeof membership !== 'object' || membership === null) return membership
-  const {project, ...rest} = membership
-  const result: RobotTokenMembership = rest
-  if (project !== undefined) {
-    result.resourceType = 'project'
-    result.resourceId = project
-  }
-  return result
 }
 
 /**
@@ -95,6 +86,20 @@ function validateProjectScope(scope: unknown, label: string): BlueprintError[] {
   if (typeof scope !== 'object' || scope === null || !('project' in scope) || scope.project === undefined) return []
   if (!('resourceType' in scope) && !('resourceId' in scope)) return []
   return [{type: 'invalid_value', message: `${label} \`project\` can't be combined with \`resourceType\` or \`resourceId\``}]
+}
+
+function toMembership(membership: RobotTokenMembershipConfig): RobotTokenMembership {
+  if (typeof membership !== 'object' || membership === null) return membership
+  const {project, roleNames, ...rest} = membership
+  const result: RobotTokenMembership = {
+    ...rest,
+    roleNames: Array.isArray(roleNames) ? roleNames.map((role) => toReference(role)) : roleNames,
+  }
+  if (project !== undefined) {
+    result.resourceType = 'project'
+    result.resourceId = project
+  }
+  return result
 }
 
 /**
@@ -114,6 +119,10 @@ function validateProjectScope(scope: unknown, label: string): BlueprintError[] {
  * @param params The parameters for referencing the robot token
  * @returns The robot token reference
  */
-export function referenceRobotToken({name, stack, localName}: BlueprintCrossStackReferenceConfig): BlueprintResource {
+export function referenceRobotToken({
+  name,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceConfig): BlueprintCrossStackReferenceResource<'sanity.access.robot'> {
   return referenceResource({name, stack, localName, type: 'sanity.access.robot'})
 }

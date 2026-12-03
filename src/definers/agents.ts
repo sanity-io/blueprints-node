@@ -1,4 +1,5 @@
 import {type BlueprintAgentConfig, type BlueprintAgentResource, validateAgent} from '../index.js'
+import {toLifecycle} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -45,7 +46,7 @@ import {runValidation} from '../utils/validation.js'
  * @returns The agent resource
  */
 export function defineAgent(config: BlueprintAgentConfig): BlueprintAgentResource {
-  const {name, src, ...rest} = config
+  const {name, src, lifecycle, ...rest} = config
 
   const agentResource: BlueprintAgentResource = {
     ...rest,
@@ -53,6 +54,7 @@ export function defineAgent(config: BlueprintAgentConfig): BlueprintAgentResourc
     type: 'sanity.agent',
     src: src ?? `agents/${name}`,
   }
+  if (lifecycle) agentResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(agentResource, () => validateAgent(agentResource))
 

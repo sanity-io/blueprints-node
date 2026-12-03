@@ -29,7 +29,7 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
  *
  * @example With robot token reference
  * ```ts
- * defineRobotToken({
+ * const robot = defineRobotToken({
  *   name: 'media-robot',
  *   memberships: [{
  *     project: 'my-project-id',
@@ -40,7 +40,7 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
  * defineMediaLibraryAssetFunction({
  *   name: 'process-uploads',
  *   src: 'functions/process-uploads-v2',
- *   robotToken: '$.resources.media-robot',
+ *   robotToken: robot,
  *   event: {
  *     on: ['create', 'update'],
  *     resource: {
