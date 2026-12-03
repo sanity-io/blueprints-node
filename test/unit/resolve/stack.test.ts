@@ -2,7 +2,14 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
-import {type DeployedStack, readDeployedStack, readStack, StackReadError} from '../../../src/resolve/index.js'
+import {
+  type DeployedStack,
+  mergeDeployedStack,
+  readBlueprint,
+  readDeployedStack,
+  readStack,
+  StackReadError,
+} from '../../../src/resolve/index.js'
 
 const document = {
   blueprintVersion: '2024-10-01',
@@ -151,6 +158,18 @@ describe('readStack', () => {
     const fetch = vi.fn(async () => new Response('oops', {status: 502, statusText: 'Bad Gateway'}))
 
     await expect(readStack({path: dir, env: null, token: 'tok', fetch})).rejects.toThrow('Failed to read Stack ST-1: 502 Bad Gateway')
+  })
+})
+
+describe('mergeDeployedStack', () => {
+  test('should give the same result as readStack for a Stack read by another client', async () => {
+    writeConfig({projectId: 'p1', stackId: 'ST-1'})
+    const fetch = vi.fn(async () => jsonResponse(stack))
+
+    const merged = mergeDeployedStack(await readBlueprint({path: dir, env: null}), stack)
+
+    expect(merged).toStrictEqual(await readStack({path: dir, env: null, token: 'tok', fetch}))
+    expect(merged.values).toStrictEqual({production: {project: 'p1', name: 'production'}})
   })
 })
 

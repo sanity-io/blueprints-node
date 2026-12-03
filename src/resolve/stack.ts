@@ -1,7 +1,7 @@
 import {env as processEnv} from 'node:process'
 import {byName} from './by-name.js'
 import {readBlueprint} from './load.js'
-import type {DeployedStack, LiveResource, ReadDeployedStackOptions, ReadStackOptions, StackInfo} from './types.js'
+import type {BlueprintInfo, DeployedStack, LiveResource, ReadDeployedStackOptions, ReadStackOptions, StackInfo} from './types.js'
 
 /**
  * The Blueprints API version {@link readStack} uses when none is configured
@@ -44,6 +44,26 @@ export async function readStack(options: ReadStackOptions): Promise<StackInfo> {
   }
 
   const stack = await readDeployedStack({...options, stackId, scopeType, scopeId})
+  return mergeDeployedStack(blueprint, stack)
+}
+
+/**
+ * Lay a deployed Stack over a blueprint read with {@link readBlueprint}
+ *
+ * Adds each deployed resource's `externalId` and `live` values to the declared resource with the same type and name.
+ * {@link readStack} returns the same result.
+ *
+ * @example
+ * ```ts
+ * const blueprint = await readBlueprint()
+ * const stack = await myClient.request({url: `/blueprints/stacks/${blueprint.stackId}`})
+ * const {values} = mergeDeployedStack(blueprint, stack)
+ * ```
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export function mergeDeployedStack(blueprint: BlueprintInfo, stack: DeployedStack): StackInfo {
   const deployed = new Map(stack.resources.map((resource) => [`${resource.type}:${resource.name}`, resource]))
 
   const resources: LiveResource[] = blueprint.resources.map((resource) => {
