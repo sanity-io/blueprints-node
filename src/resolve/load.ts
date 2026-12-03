@@ -48,7 +48,7 @@ export function findBlueprintFile(path: string = cwd()): string | undefined {
 /**
  * Load a blueprint file
  *
- * Parses a JSON file. Imports a JS or TS file and calls its default export.
+ * Parses a JSON file. Imports a JS or TS file and calls its default export, and waits for blueprints defined with an async function.
  * TypeScript that Node cannot run, such as an enum, is loaded with jiti when it is installed.
  * Imported modules are cached, so a later call in the same process does not see changes to the file. Pass a `loader` that skips the cache to re-read it.
  *
@@ -83,7 +83,8 @@ export async function loadBlueprintFile(path: string, options: LoadBlueprintFile
   const module = defaultExport as BlueprintModule
   let blueprint: unknown
   try {
-    blueprint = module()
+    // `load` waits for blueprints that `defineBlueprint` got an async function for
+    blueprint = typeof module.load === 'function' ? await module.load() : module()
   } catch (error) {
     throw new Error(`Error executing the default export of ${path}: ${errorText(error)}`, {cause: error})
   }
@@ -159,6 +160,9 @@ function errorText(error: unknown): string {
 }
 
 function asBlueprint(value: unknown, path: string): Blueprint {
+  if (typeof value === 'object' && value !== null && 'then' in value && typeof value.then === 'function') {
+    throw new Error(`${path} produced a promise instead of a blueprint object. Pass the async function to defineBlueprint().`)
+  }
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(`${path} did not produce a blueprint object`)
   }

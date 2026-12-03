@@ -35,4 +35,12 @@ export interface Blueprint {
  * The result of defining a blueprint with `defineBlueprint`
  * @internal
  */
-export type BlueprintModule = ((args?: unknown) => Blueprint) & Partial<BlueprintsApiConfig>
+export type BlueprintModule = ((args?: unknown) => Blueprint) &
+  Partial<BlueprintsApiConfig> & {
+    /**
+     * Returns the blueprint, and waits for it when `defineBlueprint` was given an async function. Calling the module
+     * itself throws for an async function, so loaders that don't know about `load` fail instead of reading a promise as
+     * an empty blueprint.
+     */
+    load?: (args?: unknown) => Promise<Blueprint>
+  }
