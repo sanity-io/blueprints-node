@@ -1,9 +1,11 @@
 import {
   type BlueprintDocumentFunctionConfig,
+  type BlueprintDocumentFunctionConfigEvent,
   type BlueprintDocumentFunctionResource,
   type BlueprintDocumentFunctionResourceEvent,
   validateDocumentFunction,
 } from '../../index.js'
+import {toDocumentEvent} from '../../utils/function-events.js'
 import {runValidation} from '../../utils/validation.js'
 import {BASE_EVENT_KEYS} from './base-event.js'
 import {defineFunction} from './index.js'
@@ -28,7 +30,7 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *
  * @example With robot token reference
  * ```ts
- * defineRobotToken({
+ * const robot = defineRobotToken({
  *   name: 'fn-robot',
  *   memberships: [{
  *     project: 'my-project-id',
@@ -41,7 +43,7 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *   src: 'functions/sync',
  *   memory: 3,
  *   timeout: 300,
- *   robotToken: '$.resources.fn-robot',
+ *   robotToken: robot,
  *   event: {
  *     on: ['create', 'update'],
  *     filter: "_type == 'product'",
@@ -71,10 +73,11 @@ export function defineDocumentFunction(
 export function defineDocumentFunction(
   functionConfig: BlueprintDocumentFunctionConfig & Partial<BlueprintDocumentFunctionResourceEvent>,
 ): BlueprintDocumentFunctionResource {
-  let {name, src, event, timeout, memory, env, robotToken, project, runtime, ...maybeEvent} = functionConfig
+  const {name, src, event: eventConfig, timeout, memory, env, robotToken, project, runtime, ...maybeEvent} = functionConfig
 
   // event validation and normalization
-  if (event) {
+  let event: BlueprintDocumentFunctionResourceEvent
+  if (eventConfig) {
     // `event` was specified, but event keys (aggregated in `maybeEvent`) were also specified at the top level. ambiguous and deprecated usage.
     const duplicateKeys = Array.from(DOCUMENT_EVENT_KEYS).filter((key) => key in maybeEvent)
     if (duplicateKeys.length > 0) {
@@ -83,7 +86,7 @@ export function defineDocumentFunction(
       )
     }
 
-    event = buildDocumentFunctionEvent(event)
+    event = buildDocumentFunctionEvent(eventConfig)
   } else {
     event = buildDocumentFunctionEvent(maybeEvent)
     // deprecated usage of putting event properties at the top level, warn about this.
@@ -109,13 +112,13 @@ export function defineDocumentFunction(
  * @param event Partial document function event configuration
  * @returns Complete document function event configuration
  */
-function buildDocumentFunctionEvent(event: Partial<BlueprintDocumentFunctionResourceEvent>): BlueprintDocumentFunctionResourceEvent {
-  const cleanEvent = Object.fromEntries(
+function buildDocumentFunctionEvent(event: BlueprintDocumentFunctionConfigEvent): BlueprintDocumentFunctionResourceEvent {
+  const cleanEvent: BlueprintDocumentFunctionConfigEvent = Object.fromEntries(
     Object.entries(event).filter(([key]) => DOCUMENT_EVENT_KEYS.has(key as DocumentFunctionEventKey)),
-  ) as Partial<BlueprintDocumentFunctionResourceEvent>
+  )
 
-  return {
+  return toDocumentEvent({
     on: cleanEvent.on || ['publish'],
     ...cleanEvent,
-  }
+  })
 }

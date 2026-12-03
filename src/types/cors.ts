@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * Represents a CORS Origin resource.
@@ -35,7 +35,7 @@ export interface BlueprintCorsOriginResource extends BlueprintResource<Blueprint
  * @category Resource Types
  * @interface
  */
-export type BlueprintCorsOriginConfig = Omit<BlueprintCorsOriginResource, 'type' | 'allowCredentials'> & {
+export type BlueprintCorsOriginConfig = Omit<BlueprintCorsOriginResource, 'type' | 'allowCredentials' | 'project' | 'lifecycle'> & {
   /**
    * When adding a CORS origin, you will also need to decide whether or not to allow credentials. If you allow credentials, the origin will be allowed to send authenticated requests using the token or session of a logged in user.
    *
@@ -45,4 +45,12 @@ export type BlueprintCorsOriginConfig = Omit<BlueprintCorsOriginResource, 'type'
    * @defaultValue false
    */
   allowCredentials?: boolean
+  /**
+   * The project that contains the CORS origin: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

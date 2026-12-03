@@ -105,6 +105,65 @@ export interface BlueprintProjectResourceLifecycle extends BlueprintResourceLife
 }
 
 /**
+ * The `lifecycle` options that definers accept. They are the same as the resource {@link BlueprintResourceLifecycle},
+ * except that `dependsOn` also takes the resources themselves.
+ * @category Blueprint Internals
+ * @interface
+ */
+export type BlueprintResourceLifecycleConfig<Lifecycle extends BlueprintResourceLifecycle = BlueprintResourceLifecycle> = Omit<
+  Lifecycle,
+  'dependsOn'
+> & {
+  /**
+   * Declares a dependency on another resource or list of resources in the blueprint.
+   * The referenced resources will be deployed before this one.
+   *
+   * Takes the resources that definers return, or references starting with `$.resources.` followed by the name of the
+   * resource. Other options that reference a resource already create a dependency on it, so this is only needed when
+   * nothing else does.
+   *
+   * @example
+   * ```ts
+   * const dataset = defineDataset({name: 'production'})
+   *
+   * defineStudio({
+   *   name: 'studio',
+   *   root: 'studio',
+   *   lifecycle: {dependsOn: [dataset]},
+   * })
+   * ```
+   */
+  dependsOn?: string | ResourceRef | Array<string | ResourceRef>
+}
+
+/**
+ * A resource that options of other resources can reference: the resource that a definer such as {@link defineProject}
+ * returns, or a resource in another stack from a referencer such as {@link referenceProject}.
+ *
+ * Options that take a `ResourceRef` also take a string, such as a `$.resources.<name>` reference or an ID.
+ * The definer turns the resource into a `$.resources.<name>` reference.
+ * @typeParam Type The type of the resource, for example `sanity.project`
+ * @category Blueprint Internals
+ */
+export interface ResourceRef<Type extends string = string> {
+  /** The type of the resource, for example `sanity.project` */
+  type: Type
+  /** The name of the resource in the blueprint */
+  name: string
+}
+
+/**
+ * A resource in another stack, as returned by referencers such as {@link referenceProject}. Add it to the `resources` of
+ * the blueprint, and pass it to the options that reference it.
+ * @typeParam Type The type of the resource, for example `sanity.project`
+ * @category Blueprint Internals
+ */
+export interface BlueprintCrossStackReferenceResource<Type extends string = string> extends BlueprintResource {
+  type: Type
+  lifecycle: {ownershipAction: BlueprintOwnershipReferenceAction}
+}
+
+/**
  * The base type for all resources.
  * @category Blueprint Internals
  */
@@ -138,7 +197,7 @@ export interface BlueprintCrossStackReferenceConfig {
  * The configuration for referencing a resource in another stack including the type of resource.
  * @category Blueprint Internals
  */
-export interface BlueprintCrossStackReferenceResourceConfig extends BlueprintCrossStackReferenceConfig {
+export interface BlueprintCrossStackReferenceResourceConfig<Type extends string = string> extends BlueprintCrossStackReferenceConfig {
   /** The type of resource being referenced (e.g. `sanity.project`) */
-  type: string
+  type: Type
 }

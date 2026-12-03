@@ -6,6 +6,7 @@ import {
   validateContextKnowledgeBase,
   validateContextMcpEndpoint,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -49,10 +50,13 @@ import {runValidation} from '../utils/validation.js'
  * @returns The knowledge base resource
  */
 export function defineContextKnowledgeBase(parameters: BlueprintContextKnowledgeBaseConfig): BlueprintContextKnowledgeBaseResource {
+  const {lifecycle, ...rest} = parameters
+
   const knowledgeBaseResource: BlueprintContextKnowledgeBaseResource = {
-    ...parameters,
+    ...rest,
     type: 'sanity.context.knowledge-base',
   }
+  if (lifecycle) knowledgeBaseResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(knowledgeBaseResource, () => validateContextKnowledgeBase(knowledgeBaseResource))
 
@@ -109,16 +113,19 @@ export function defineContextKnowledgeBase(parameters: BlueprintContextKnowledge
  * @returns The MCP endpoint resource
  */
 export function defineContextMcpEndpoint(parameters: BlueprintContextMcpEndpointConfig): BlueprintContextMcpEndpointResource {
+  const {lifecycle, sources, ...rest} = parameters
+
   const mcpEndpointResource: BlueprintContextMcpEndpointResource = {
-    ...parameters,
+    ...rest,
     type: 'sanity.context.mcp',
     // Malformed sources pass through untouched, so validation reports them instead of throwing here.
-    sources: Array.isArray(parameters.sources)
-      ? parameters.sources.map((source) =>
-          source?.type === 'sanity.context.knowledge-base' ? {type: 'knowledge-base', id: `$.resources.${source.name}`} : source,
+    sources: Array.isArray(sources)
+      ? sources.map((source) =>
+          source?.type === 'sanity.context.knowledge-base' ? {type: 'knowledge-base', id: toReference(source)} : source,
         )
-      : parameters.sources,
+      : sources,
   }
+  if (lifecycle) mcpEndpointResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(mcpEndpointResource, () => validateContextMcpEndpoint(mcpEndpointResource))
 

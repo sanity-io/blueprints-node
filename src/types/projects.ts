@@ -1,4 +1,4 @@
-import type {BlueprintResource, BlueprintResourceLifecycle} from './resources.js'
+import type {BlueprintResource, BlueprintResourceLifecycle, BlueprintResourceLifecycleConfig} from './resources.js'
 
 /**
  * Reporesents a Sanity Project.
@@ -24,4 +24,6 @@ export interface BlueprintProjectResource extends BlueprintResource<BlueprintRes
  * @category Resource Types
  * @interface
  */
-export type BlueprintProjectConfig = Omit<BlueprintProjectResource, 'type'>
+export type BlueprintProjectConfig = Omit<BlueprintProjectResource, 'type' | 'lifecycle'> & {
+  lifecycle?: BlueprintResourceLifecycleConfig
+}

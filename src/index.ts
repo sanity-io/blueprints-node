@@ -8,7 +8,7 @@
  * These functions define the views and web workers of an application. Pass them to `defineApplication`.
  *
  * @categoryDescription Referencers
- * These functions are used to reference resources in another Blueprint.
+ * These functions are used to reference resources in another Blueprint, or to reference a resource from an option that takes any string.
  *
  * @categoryDescription Resource Types
  * These types are used to define the shape of resources in a Blueprint.
@@ -41,6 +41,7 @@ export * from './definers/functions/sync-tag-invalidate.js'
 export * from './definers/installation-config.js'
 export * from './definers/permissions.js'
 export * from './definers/projects.js'
+export * from './definers/reference.js'
 export * from './definers/resources.js'
 export * from './definers/robots.js'
 export * from './definers/robotTokens.js'

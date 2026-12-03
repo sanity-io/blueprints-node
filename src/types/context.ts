@@ -1,4 +1,4 @@
-import type {BlueprintResource} from '../index.js'
+import type {BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
 
 /**
  * A knowledge base that a Context MCP endpoint serves.
@@ -70,7 +70,9 @@ export interface BlueprintContextKnowledgeBaseResource extends BlueprintResource
  * @category Resource Types
  * @interface
  */
-export type BlueprintContextKnowledgeBaseConfig = Omit<BlueprintContextKnowledgeBaseResource, 'type'>
+export type BlueprintContextKnowledgeBaseConfig = Omit<BlueprintContextKnowledgeBaseResource, 'type' | 'lifecycle'> & {
+  lifecycle?: BlueprintResourceLifecycleConfig
+}
 
 /**
  * A Context MCP endpoint resource.
@@ -103,7 +105,8 @@ export interface BlueprintContextMcpEndpointResource extends BlueprintResource {
  * @category Resource Types
  * @interface
  */
-export type BlueprintContextMcpEndpointConfig = Omit<BlueprintContextMcpEndpointResource, 'type' | 'sources'> & {
+export type BlueprintContextMcpEndpointConfig = Omit<BlueprintContextMcpEndpointResource, 'type' | 'sources' | 'lifecycle'> & {
+  lifecycle?: BlueprintResourceLifecycleConfig
   /**
    * What the endpoint serves: any number of knowledge bases and at most one dataset. A knowledge base source can also
    * be the resource that {@link defineContextKnowledgeBase} returns.
