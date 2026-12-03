@@ -84,12 +84,14 @@ describe('validateContextMcpEndpoint', () => {
     })
   })
 
-  test('should reject a dataset source that references a resource', () => {
-    expect(validateContextMcpEndpoint({...endpoint, sources: [{type: 'dataset', id: '$.resources.production'}]})).toContainEqual({
+  test("should accept a reference to a dataset's resource ID, but not to the dataset itself", () => {
+    const withSource = (id: string) => validateContextMcpEndpoint({...endpoint, sources: [{type: 'dataset', id}]})
+    expect(withSource('$.resources.production.resourceId')).toStrictEqual([])
+    expect(withSource('$.values.dataset')).toStrictEqual([])
+    expect(withSource('$.resources.production')).toContainEqual({
       type: 'invalid_value',
-      message: 'Dataset source "$.resources.production" must be "<projectId>.<datasetName>", not a resource reference',
+      message: 'Dataset source "$.resources.production" must reference the dataset\'s `resourceId`, as "$.resources.production.resourceId"',
     })
-    expect(validateContextMcpEndpoint({...endpoint, sources: [{type: 'dataset', id: '$.values.dataset'}]})).toStrictEqual([])
   })
 
   test('should reject an unknown source type', () => {

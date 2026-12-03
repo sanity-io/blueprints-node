@@ -87,6 +87,23 @@ describe('defineContextMcpEndpoint', () => {
     ])
   })
 
+  test("should turn a dataset resource into a reference to the dataset's resource ID", () => {
+    const dataset = index.defineDataset({name: 'production', project: 'abc123'})
+    const withSources = (sources: index.BlueprintContextMcpEndpointConfig['sources']) =>
+      context.defineContextMcpEndpoint({name: 'support-agent', title: 'Support agent', sources}).sources
+
+    expect(withSources([dataset])).toStrictEqual([{type: 'dataset', id: '$.resources.production.resourceId'}])
+    expect(withSources([{type: 'dataset', id: dataset, perspective: 'drafts'}])).toStrictEqual([
+      {type: 'dataset', id: '$.resources.production.resourceId', perspective: 'drafts'},
+    ])
+    expect(withSources([index.referenceDataset({name: 'production', stack: 'shared', localName: 'shared-production'})])).toStrictEqual([
+      {type: 'dataset', id: '$.resources.shared-production.resourceId'},
+    ])
+
+    // @ts-expect-error -- a project is not a dataset
+    withSources([{type: 'dataset', id: index.defineProject({name: 'my-project'})}])
+  })
+
   test('should report malformed sources through validation instead of throwing', () => {
     for (const sources of [undefined, 'not-a-list', [null]]) {
       expect(() =>

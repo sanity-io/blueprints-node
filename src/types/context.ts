@@ -1,4 +1,4 @@
-import type {BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
+import type {BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * A knowledge base that a Context MCP endpoint serves.
@@ -22,7 +22,10 @@ export interface ContextKnowledgeBaseSource {
  */
 export interface ContextDatasetSource {
   type: 'dataset'
-  /** The dataset as `<projectId>.<datasetName>`, for example `abc123.production`. It can't be a `$.resources.<name>` reference. */
+  /**
+   * The dataset as `<projectId>.<datasetName>`, for example `abc123.production`, or a reference to a dataset in the
+   * blueprint as `$.resources.<name>.resourceId`.
+   */
   id: string
   /** The studio workspace whose schema agents use, by name. `null` uses the studio's first workspace. */
   workspace?: string | null
@@ -43,6 +46,21 @@ export interface ContextDatasetSource {
  * @category Resource Types
  */
 export type ContextMcpEndpointSource = ContextKnowledgeBaseSource | ContextDatasetSource
+
+/**
+ * A Sanity dataset that a Context MCP endpoint serves, as passed to {@link defineContextMcpEndpoint}.
+ * This feature is subject to breaking changes.
+ * @beta
+ * @category Resource Types
+ * @interface
+ */
+export type ContextDatasetSourceConfig = Omit<ContextDatasetSource, 'id'> & {
+  /**
+   * The dataset: a dataset resource from {@link defineDataset} or {@link referenceDataset}, or the dataset as
+   * `<projectId>.<datasetName>`, for example `abc123.production`.
+   */
+  id: string | ResourceRef<'sanity.project.dataset'>
+}
 
 /**
  * A Context knowledge base resource.
@@ -110,8 +128,10 @@ export type BlueprintContextMcpEndpointConfig = Omit<BlueprintContextMcpEndpoint
   /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig
   /**
-   * What the endpoint serves: any number of knowledge bases and at most one dataset. A knowledge base source can also
-   * be the resource that {@link defineContextKnowledgeBase} returns.
+   * What the endpoint serves: any number of knowledge bases and at most one dataset. A source can also be the resource
+   * that {@link defineContextKnowledgeBase} or {@link defineDataset} returns.
    */
-  sources: Array<ContextMcpEndpointSource | BlueprintContextKnowledgeBaseResource>
+  sources: Array<
+    ContextKnowledgeBaseSource | ContextDatasetSourceConfig | BlueprintContextKnowledgeBaseResource | ResourceRef<'sanity.project.dataset'>
+  >
 }
