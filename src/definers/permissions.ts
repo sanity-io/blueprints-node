@@ -56,7 +56,7 @@ export function definePermission(parameters: BlueprintPermissionConfig): Bluepri
     type: 'sanity.access.permission',
   }
 
-  runValidation(() => validatePermission(permissionResource))
+  runValidation(permissionResource, () => validatePermission(permissionResource))
 
   return permissionResource
 }
@@ -95,13 +95,15 @@ export function definePermission(parameters: BlueprintPermissionConfig): Bluepri
 export function defineContentResource(parameters: BlueprintContentResourceConfig): BlueprintPermissionResource {
   const {documentTypes, filter, ...permission} = parameters
 
-  runValidation(() => validateContentResource(parameters))
-
-  return definePermission({
+  const permissionResource = definePermission({
     ...permission,
     permissionType: 'sanity.document.filter.mode',
     config: {filter: contentResourceFilter(documentTypes, filter)},
   })
+
+  runValidation(permissionResource, () => validateContentResource(parameters))
+
+  return permissionResource
 }
 
 function contentResourceFilter(documentTypes: unknown, filter?: string): string {

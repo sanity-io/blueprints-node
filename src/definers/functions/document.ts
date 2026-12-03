@@ -99,7 +99,7 @@ export function defineDocumentFunction(
     event,
   }
 
-  runValidation(() => validateDocumentFunction(functionResource))
+  runValidation(functionResource, () => validateDocumentFunction(functionResource))
 
   return functionResource
 }

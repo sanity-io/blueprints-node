@@ -1,8 +1,7 @@
-import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
+import {afterEach, describe, expect, test, vi} from 'vitest'
 import {defineQueueFunction} from '../../../../src/definers/functions/queue.js'
 import type {BlueprintFunctionResourceContentLakeEvent} from '../../../../src/index.js'
 import * as index from '../../../../src/index.js'
-import {resetCollectedErrors} from '../../../../src/utils/validation.js'
 import {defineBlueprintForResource} from '../../../helpers/index.js'
 
 const baseQueueProps = {concurrency: {limit: 5, fifo: true, key: 'event.data._id'}}
@@ -107,10 +106,6 @@ describe('defineQueueFunction', () => {
   })
 
   describe('debounce validation', () => {
-    beforeEach(() => {
-      resetCollectedErrors()
-    })
-
     test('should not report an error for a valid debounce config', () => {
       expect(() =>
         defineBlueprintForResource(defineQueueFunction({name: 'test', debounce: {window: 30, maxWindow: 300, key: 'event.data._id'}})),
@@ -130,10 +125,6 @@ describe('defineQueueFunction', () => {
   })
 
   describe('concurrency validation', () => {
-    beforeEach(() => {
-      resetCollectedErrors()
-    })
-
     test('should not report an error for a valid concurrency config', () => {
       expect(() => defineBlueprintForResource(defineQueueFunction({name: 'test', concurrency: {limit: 1, fifo: true}}))).not.toThrow()
     })
@@ -146,10 +137,6 @@ describe('defineQueueFunction', () => {
   })
 
   describe('throttle validation', () => {
-    beforeEach(() => {
-      resetCollectedErrors()
-    })
-
     test('should not report an error for a valid throttle config', () => {
       expect(() =>
         defineBlueprintForResource(defineQueueFunction({name: 'test', throttle: {limit: 10, period: '1 minute', burst: 5}})),

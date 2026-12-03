@@ -56,7 +56,7 @@ import {runValidation} from '../utils/validation.js'
 export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResource {
   const roleResource = buildRoleResource(parameters)
 
-  runValidation(() => validateRole(roleResource))
+  runValidation(roleResource, () => validateRole(roleResource))
 
   return roleResource
 }
@@ -137,7 +137,7 @@ export function defineProjectRole(projectId: string, parameters: BlueprintRoleCo
     resourceId: projectId,
   }
 
-  runValidation(() => validateProjectRole(projectRoleResource))
+  runValidation(projectRoleResource, () => validateProjectRole(projectRoleResource))
 
   return projectRoleResource
 }

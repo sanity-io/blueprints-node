@@ -33,7 +33,7 @@ export function defineFunction(
 
   if (lifecycle) functionResource.lifecycle = lifecycle
 
-  if (options?.skipValidation !== true) runValidation(() => validateFunction(functionResource))
+  if (options?.skipValidation !== true) runValidation(functionResource, () => validateFunction(functionResource))
 
   return functionResource
 }

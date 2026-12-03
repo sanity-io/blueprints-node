@@ -56,7 +56,7 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
     type: 'sanity.access.robot',
   }
 
-  runValidation(() => validateRobotToken(robotResource))
+  runValidation(robotResource, () => validateRobotToken(robotResource))
 
   return robotResource
 }

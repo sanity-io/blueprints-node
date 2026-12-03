@@ -6,7 +6,7 @@ import {dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {afterAll, beforeAll, describe, expect, test} from 'vitest'
 import * as blueprints from '../../../src/index.js'
-import {getCollectedErrors, resetCollectedErrors} from '../../../src/utils/validation.js'
+import {getValidationErrors} from '../../../src/utils/validation.js'
 
 interface Example {
   label: string
@@ -108,10 +108,20 @@ describe('definer JSDoc examples', () => {
     })
 
     test('runs without validation errors', () => {
-      resetCollectedErrors()
+      // record what every export returns, since validation errors are kept with the returned resource
+      const results: unknown[] = []
+      const exports = Object.values(blueprints).map((value) =>
+        typeof value === 'function'
+          ? (...args: unknown[]) => {
+              const result: unknown = Reflect.apply(value, undefined, args)
+              results.push(result)
+              return result
+            }
+          : value,
+      )
       const run = new Function(...exportNames, example.code)
-      expect(() => run(...Object.values(blueprints))).not.toThrow()
-      expect(getCollectedErrors()).toStrictEqual([])
+      expect(() => run(...exports)).not.toThrow()
+      expect(results.flatMap((result) => getValidationErrors(result))).toStrictEqual([])
     })
   })
 })

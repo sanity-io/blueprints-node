@@ -50,7 +50,7 @@ export function defineDocumentWebhook(parameters: BlueprintDocumentWebhookConfig
     type: 'sanity.project.webhook',
   }
 
-  runValidation(() => validateDocumentWebhook(webhookResource))
+  runValidation(webhookResource, () => validateDocumentWebhook(webhookResource))
 
   return webhookResource
 }

@@ -35,6 +35,6 @@ export function defineDurableFunction(functionConfig: BlueprintDurableConfig): B
     // ...(debounce !== undefined && {debounce: createDebounceObject(debounce)}),
   }
 
-  runValidation(() => validateDurableFunction(functionResource))
+  runValidation(functionResource, () => validateDurableFunction(functionResource))
   return functionResource
 }

@@ -39,7 +39,7 @@ export function defineStudio(config: BlueprintStudioConfig): BlueprintStudioReso
     type: 'sanity.studio',
   }
 
-  runValidation(() => validateStudio(studioResource))
+  runValidation(studioResource, () => validateStudio(studioResource))
 
   return studioResource
 }

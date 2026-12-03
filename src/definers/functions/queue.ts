@@ -64,7 +64,7 @@ export function defineQueueFunction(functionConfig: BlueprintQueueFunctionConfig
     ...(throttle !== undefined && {throttle: createThrottleObject(throttle)}),
   }
 
-  runValidation(() => validateQueueFunction(functionResource))
+  runValidation(functionResource, () => validateQueueFunction(functionResource))
 
   return functionResource
 }

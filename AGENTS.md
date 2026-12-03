@@ -217,8 +217,8 @@ Rules:
 ### Error Handling
 
 - Validation functions return error arrays, never throw
-- Definers call `runValidation()`, which collects errors instead of throwing
-- `defineBlueprint` validates the blueprint and throws one Error with all collected errors (`runValidation(..., {throwError: true})`)
+- Definers call `runValidation(resource, () => validateX(resource))` on the object they return. It records the errors against that object instead of throwing.
+- Don't keep validation state at module level. `defineBlueprint` reports the recorded errors for the resources it is given, prefixed with the resource name, and throws them as one Error.
 
 ## Tests
 

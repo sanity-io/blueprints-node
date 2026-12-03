@@ -35,7 +35,7 @@ export function defineProject(parameters: BlueprintProjectConfig): BlueprintProj
     type: 'sanity.project',
   }
 
-  runValidation(() => validateProject(projectResource))
+  runValidation(projectResource, () => validateProject(projectResource))
 
   return projectResource
 }

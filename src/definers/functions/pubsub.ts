@@ -23,7 +23,7 @@ export function definePubSubFunction(functionConfig: BlueprintPubSubFunctionConf
     type: 'sanity.function.pubsub',
   }
 
-  runValidation(() => validatePubSubFunction(functionResource))
+  runValidation(functionResource, () => validatePubSubFunction(functionResource))
 
   return functionResource
 }
