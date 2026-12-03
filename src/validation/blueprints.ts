@@ -54,7 +54,7 @@ function validateResourceNames(resources: unknown[]): BlueprintError[] {
     const name = resourceName(resource)
     if (name === undefined) continue
     if (seen.has(name)) duplicates.add(name)
-    seen.add(name)
+    else seen.add(name)
   }
 
   return Array.from(duplicates, (name) => ({type: 'invalid_value', message: `More than one resource is named \`${name}\``}))
