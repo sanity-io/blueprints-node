@@ -32,8 +32,7 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
  * defineRobotToken({
  *   name: 'media-robot',
  *   memberships: [{
- *     resourceType: 'project',
- *     resourceId: 'my-project-id',
+ *     project: 'my-project-id',
  *     roleNames: ['editor'],
  *   }],
  * })

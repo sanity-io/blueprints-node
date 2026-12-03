@@ -11,7 +11,8 @@ import {
 import {runValidation} from '../utils/validation.js'
 
 /**
- * Defines a role that is scoped to the same resource as the blueprint.
+ * Defines a custom role. Set `project` to scope the role to a project. Without it, the role is scoped to the same resource
+ * as the blueprint.
  *
  * @example
  * ```ts
@@ -47,6 +48,23 @@ import {runValidation} from '../utils/validation.js'
  *   }],
  * })
  * ```
+ *
+ * @example In a project, for a robot token
+ * ```ts
+ * defineRole({
+ *   name: 'ci-deploy-role',
+ *   title: 'CI Deploy Role',
+ *   project: 'my-project-id',
+ *   appliesToRobots: true,
+ *   appliesToUsers: false,
+ *   permissions: [{name: 'sanity-project-cors', action: 'create'}],
+ * })
+ *
+ * defineRobotToken({
+ *   name: 'ci-robot',
+ *   memberships: [{project: 'my-project-id', roleNames: ['$.resources.ci-deploy-role']}],
+ * })
+ * ```
  * @param parameters The configuration of the role
  * @public
  * @category Definers
@@ -54,6 +72,8 @@ import {runValidation} from '../utils/validation.js'
  * @returns The role resource
  */
 export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResource {
+  if (parameters.project !== undefined) return defineRoleInProject(parameters.project, parameters)
+
   const roleResource = buildRoleResource(parameters)
 
   runValidation(() => validateRole(roleResource))
@@ -79,8 +99,22 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
   return roleResource
 }
 
+function defineRoleInProject(project: string, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
+  const projectRoleResource: BlueprintProjectRoleResource = {
+    ...buildRoleResource(parameters),
+    resourceType: 'project',
+    resourceId: project,
+  }
+
+  runValidation(() => validateProjectRole(projectRoleResource))
+
+  return projectRoleResource
+}
+
 /**
  * Defines a role that is scoped to the specified project.
+ *
+ * @deprecated Use {@link defineRole} with `project` instead.
  *
  * @example
  * ```ts
@@ -95,32 +129,6 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
  *   }],
  * })
  * ```
- *
- * @example Cross-resource references
- * ```ts
- * defineProjectRole('my-project-id', {
- *   name: 'ci-deploy-role',
- *   title: 'CI Deploy Role',
- *   appliesToRobots: true,
- *   appliesToUsers: false,
- *   permissions: [{
- *     name: 'sanity-project-cors',
- *     action: 'create',
- *   }, {
- *     name: 'sanity-project-cors',
- *     action: 'delete',
- *   }],
- * })
- *
- * defineRobotToken({
- *   name: 'ci-robot',
- *   memberships: [{
- *     resourceType: 'project',
- *     resourceId: 'my-project-id',
- *     roleNames: ['$.resources.ci-deploy-role'],
- *   }],
- * })
- * ```
  * @public
  * @category Definers
  * @expandType BlueprintRoleConfig
@@ -129,17 +137,7 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
  * @returns The role resource
  */
 export function defineProjectRole(projectId: string, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
-  const roleResource = buildRoleResource(parameters)
-
-  const projectRoleResource: BlueprintProjectRoleResource = {
-    ...roleResource,
-    resourceType: 'project',
-    resourceId: projectId,
-  }
-
-  runValidation(() => validateProjectRole(projectRoleResource))
-
-  return projectRoleResource
+  return defineRoleInProject(projectId, parameters)
 }
 
 /**

@@ -18,6 +18,17 @@ export interface RobotTokenMembership {
 }
 
 /**
+ * A membership of a robot token, as passed to {@link defineRobotToken}.
+ * @category Resource Types
+ * @expand
+ * @interface
+ */
+export type RobotTokenMembershipConfig = RobotTokenMembership & {
+  /** The ID of the project that the membership belongs to. Sets `resourceType` to `project` and `resourceId` to the project. */
+  project?: string
+}
+
+/**
  * A robot token that provides automated access.
  * @see https://www.sanity.io/docs/content-lake/http-auth#k4c21d7b829fe
  * @category Resource Types
@@ -38,10 +49,13 @@ export interface BlueprintRobotTokenResource extends BlueprintResource<Blueprint
  * @category Resource Types
  * @interface
  */
-export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type' | 'label' | 'token'> & {
+export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type' | 'label' | 'memberships'> & {
   /**
    * A descriptive label for the robot token and its use case
    * @defaultValue The `name` of the resource
    */
   label?: string
+  /** The ID of the project that the robot token belongs to. Sets `resourceType` to `project` and `resourceId` to the project. */
+  project?: string
+  memberships: RobotTokenMembershipConfig[]
 }
