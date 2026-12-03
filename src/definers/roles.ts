@@ -78,7 +78,7 @@ import {runValidation} from '../utils/validation.js'
  * @returns The role resource
  */
 export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResource {
-  if (parameters.project !== undefined) return defineRoleInProject(parameters.project, parameters)
+  if (parameters.project !== undefined) return createProjectRole(parameters.project, parameters)
 
   const roleResource = buildRoleResource(parameters)
 
@@ -87,10 +87,7 @@ export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResour
   return roleResource
 }
 
-function defineRoleInProject(
-  project: string | ResourceRef<'sanity.project'>,
-  parameters: BlueprintRoleConfig,
-): BlueprintProjectRoleResource {
+function createProjectRole(project: string | ResourceRef<'sanity.project'>, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
   const projectRoleResource: BlueprintProjectRoleResource = {
     ...buildRoleResource(parameters),
     resourceType: 'project',
@@ -152,7 +149,7 @@ function toRolePermission(permission: RolePermissionConfig): RolePermission {
  * @returns The role resource
  */
 export function defineProjectRole(projectId: string, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
-  return defineRoleInProject(projectId, parameters)
+  return createProjectRole(projectId, parameters)
 }
 
 /**

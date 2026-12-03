@@ -308,6 +308,7 @@ interface FunctionReferenceConfig {
    * {@link referenceRobotToken}, or a `$.resources.<name>` reference
    */
   robotToken?: string | ResourceRef<'sanity.access.robot'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig
 }
 

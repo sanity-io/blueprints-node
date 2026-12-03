@@ -96,5 +96,6 @@ export type BlueprintMediaLibraryConfigConfig = Omit<
   BlueprintMediaLibraryConfigResource,
   'type' | 'appType' | 'version' | 'mfManifest' | 'lifecycle'
 > & {
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig
 }

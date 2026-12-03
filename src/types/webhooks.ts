@@ -52,5 +52,6 @@ export type BlueprintDocumentWebhookConfig = Omit<BlueprintDocumentWebhookResour
    * name of a dataset.
    */
   dataset: string | ResourceRef<'sanity.project.dataset'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

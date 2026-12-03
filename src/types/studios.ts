@@ -162,6 +162,7 @@ export interface BlueprintStudioConfig
    */
   project?: string | ResourceRef<'sanity.project'>
 
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 
   /**

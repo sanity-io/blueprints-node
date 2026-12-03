@@ -71,6 +71,7 @@ export interface BlueprintContextKnowledgeBaseResource extends BlueprintResource
  * @interface
  */
 export type BlueprintContextKnowledgeBaseConfig = Omit<BlueprintContextKnowledgeBaseResource, 'type' | 'lifecycle'> & {
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig
 }
 
@@ -106,6 +107,7 @@ export interface BlueprintContextMcpEndpointResource extends BlueprintResource {
  * @interface
  */
 export type BlueprintContextMcpEndpointConfig = Omit<BlueprintContextMcpEndpointResource, 'type' | 'sources' | 'lifecycle'> & {
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig
   /**
    * What the endpoint serves: any number of knowledge bases and at most one dataset. A knowledge base source can also

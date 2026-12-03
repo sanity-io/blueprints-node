@@ -56,5 +56,6 @@ export type BlueprintDatasetConfig = Omit<BlueprintDatasetResource, 'type' | 'da
    * The `project` attribute must be defined if your blueprint is scoped to an organization.
    */
   project?: string | ResourceRef<'sanity.project'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

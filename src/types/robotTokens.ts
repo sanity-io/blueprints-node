@@ -70,5 +70,6 @@ export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type'
    */
   project?: string | ResourceRef<'sanity.project'>
   memberships: RobotTokenMembershipConfig[]
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

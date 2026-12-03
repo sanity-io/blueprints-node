@@ -64,7 +64,7 @@ export type BlueprintProjectOwnershipAction =
   | BlueprintOwnershipReferenceAction
 
 /**
- * Defines the lifcycle policy for this resource.
+ * Defines the lifecycle policy for this resource.
  * @category Blueprint Internals
  */
 export interface BlueprintResourceLifecycle {
@@ -96,9 +96,8 @@ export interface BlueprintResourceLifecycle {
 }
 
 /**
- * Defines the lifcycle policy for this resource.
+ * Defines the lifecycle policy for this resource.
  * @category Blueprint Internals
- * @experimental
  */
 export interface BlueprintProjectResourceLifecycle extends BlueprintResourceLifecycle {
   ownershipAction?: BlueprintProjectOwnershipAction
@@ -172,11 +171,7 @@ export interface BlueprintResource<Lifecycle extends BlueprintResourceLifecycle 
   type: string
   /** The name of the resource. Unique within the blueprint. e.g. 'sync-webhook' */
   name: string
-  /**
-   * Defines the lifcycle policy for this resource.
-   * @experimental
-   * @hidden
-   */
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: Lifecycle
 }
 

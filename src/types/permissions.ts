@@ -64,6 +64,7 @@ export type BlueprintPermissionConfig = Omit<BlueprintPermissionResource, 'type'
    * The `project` attribute must be defined if your blueprint is scoped to an organization and the stack has no default project.
    */
   project?: string | ResourceRef<'sanity.project'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }
 
