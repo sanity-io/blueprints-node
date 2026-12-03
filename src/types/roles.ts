@@ -52,6 +52,7 @@ export interface BlueprintRoleConfig extends Omit<BlueprintRoleResource, 'type' 
    */
   project?: string | ResourceRef<'sanity.project'>
   permissions: RolePermissionConfig[]
+  /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }
 
