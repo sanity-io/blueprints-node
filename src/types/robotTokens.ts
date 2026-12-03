@@ -25,6 +25,12 @@ export interface RobotTokenMembership {
  */
 export type RobotTokenMembershipConfig = Omit<RobotTokenMembership, 'roleNames'> & {
   /**
+   * The project that the membership belongs to: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID. Sets `resourceType` to `project` and `resourceId` to the project.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+
+  /**
    * The roles the robot token has: predefined role names such as `editor`, or roles in the blueprint, as the resource that
    * {@link defineRole} returns or a `$.resources.<name>` reference
    */
@@ -58,6 +64,11 @@ export type BlueprintRobotTokenConfig = Omit<BlueprintRobotTokenResource, 'type'
    * @defaultValue The `name` of the resource
    */
   label?: string
+  /**
+   * The project that the robot token belongs to: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID. Sets `resourceType` to `project` and `resourceId` to the project.
+   */
+  project?: string | ResourceRef<'sanity.project'>
   memberships: RobotTokenMembershipConfig[]
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }
