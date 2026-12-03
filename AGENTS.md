@@ -111,7 +111,7 @@ Use `defineX` pattern. Always validate:
 ```typescript
 export function defineX(config: XConfig): XResource {
   const resource: XResource = {...config, type: 'sanity.project.x'}
-  runValidation(() => validateX(resource))
+  runValidation(resource, () => validateX(resource))
   return resource
 }
 ```
