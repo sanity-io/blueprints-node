@@ -41,7 +41,7 @@ interface BlueprintCommonFunctionResource extends BlueprintResource {
   timeout?: number
   /** Memory allocation in gigabytes */
   memory?: number
-  /** Environment variables provided to the function */
+  /** Environment variables provided to the function. A value can reference another resource, made with {@link reference}. */
   env?: Record<string, string>
   /** Token provided during function invocation */
   robotToken?: string
