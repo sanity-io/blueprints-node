@@ -76,6 +76,26 @@ describe('findBlueprintFile', () => {
 })
 
 describe('loadBlueprintFile', () => {
+  test('should wait for a module with a load function', async () => {
+    const path = write(
+      'sanity.blueprint.ts',
+      `
+function blueprint() {
+  throw new Error('call load instead')
+}
+blueprint.load = async () => (${JSON.stringify(document)})
+export default blueprint
+`,
+    )
+    const {blueprint} = await loadBlueprintFile(path)
+    expect(blueprint).toStrictEqual(document)
+  })
+
+  test('should reject a module that returns a promise', async () => {
+    const path = write('sanity.blueprint.ts', `export default async () => (${JSON.stringify(document)})`)
+    await expect(loadBlueprintFile(path)).rejects.toThrow('produced a promise instead of a blueprint object')
+  })
+
   test('should parse a JSON file', async () => {
     const path = write('blueprint.json', document)
     expect(await loadBlueprintFile(path)).toStrictEqual({blueprint: document})
