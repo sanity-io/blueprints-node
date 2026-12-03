@@ -1,11 +1,12 @@
 import {
   type BlueprintCrossStackReferenceConfig,
+  type BlueprintCrossStackReferenceResource,
   type BlueprintProjectConfig,
   type BlueprintProjectResource,
-  type BlueprintResource,
   referenceResource,
   validateProject,
 } from '../index.js'
+import {toLifecycle} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -26,14 +27,17 @@ import {runValidation} from '../utils/validation.js'
  * @returns The project resource
  */
 export function defineProject(parameters: BlueprintProjectConfig): BlueprintProjectResource {
+  const {lifecycle, ...rest} = parameters
+
   // default project name
   const displayName = parameters.displayName || parameters.name
 
   const projectResource: BlueprintProjectResource = {
-    ...parameters,
+    ...rest,
     displayName,
     type: 'sanity.project',
   }
+  if (lifecycle) projectResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(projectResource, () => validateProject(projectResource))
 
@@ -45,10 +49,12 @@ export function defineProject(parameters: BlueprintProjectConfig): BlueprintProj
  *
  * @example
  * ```ts
- * referenceProject({
+ * const project = referenceProject({
  *   name: 'editorial-project',
  *   stack: 'editorial',
  * })
+ *
+ * defineDataset({name: 'staging', project})
  * ```
  *
  * @param params The parameters for referencing the project
@@ -56,6 +62,10 @@ export function defineProject(parameters: BlueprintProjectConfig): BlueprintProj
  * @category Referencers
  * @returns The project reference
  */
-export function referenceProject({name, stack, localName}: BlueprintCrossStackReferenceConfig): BlueprintResource {
+export function referenceProject({
+  name,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceConfig): BlueprintCrossStackReferenceResource<'sanity.project'> {
   return referenceResource({name, stack, localName, type: 'sanity.project'})
 }

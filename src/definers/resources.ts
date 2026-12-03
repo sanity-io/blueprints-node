@@ -1,4 +1,9 @@
-import {assertResource, type BlueprintCrossStackReferenceResourceConfig, type BlueprintResource} from '../index.js'
+import {
+  assertResource,
+  type BlueprintCrossStackReferenceResource,
+  type BlueprintCrossStackReferenceResourceConfig,
+  type BlueprintResource,
+} from '../index.js'
 
 /**
  * Defines a generic resource to be managed in Blueprints.
@@ -35,8 +40,13 @@ export function defineResource(resourceConfig: Partial<BlueprintResource>): Blue
  * @expandType BlueprintCrossStackReferenceResourceConfig
  * @internal
  */
-export function referenceResource({name, type, stack, localName}: BlueprintCrossStackReferenceResourceConfig): BlueprintResource {
-  const resource = {
+export function referenceResource<Type extends string>({
+  name,
+  type,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceResourceConfig<Type>): BlueprintCrossStackReferenceResource<Type> {
+  const resource: BlueprintCrossStackReferenceResource<Type> = {
     type,
     name: localName || name,
     lifecycle: {

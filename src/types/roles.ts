@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * A permission definition for a role.
@@ -15,10 +15,25 @@ export interface RolePermission {
 }
 
 /**
- * Configuration for a custom role.
+ * A permission that a role grants, as passed to {@link defineRole}.
+ * @category Resource Types
+ * @expand
+ * @interface
+ */
+export type RolePermissionConfig = Omit<RolePermission, 'name'> & {
+  /**
+   * Predefined permission name (e.g., 'sanity-all-documents'), or a permission in the blueprint: the resource that
+   * {@link definePermission} or {@link defineContentResource} returns, or a reference such as `$.resources.articles-only`
+   */
+  name: string | ResourceRef<'sanity.access.permission'>
+}
+
+/**
+ * A custom role resource
  * @category Resource Types
  */
-export interface BlueprintRoleConfig extends Omit<BlueprintResource<BlueprintProjectResourceLifecycle>, 'type'> {
+export interface BlueprintRoleResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
+  type: 'sanity.access.role'
   title: string
   description?: string
   appliesToUsers: boolean
@@ -27,11 +42,12 @@ export interface BlueprintRoleConfig extends Omit<BlueprintResource<BlueprintPro
 }
 
 /**
- * A custom role resource
+ * Configuration for a custom role.
  * @category Resource Types
  */
-export interface BlueprintRoleResource extends BlueprintRoleConfig, BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.access.role'
+export interface BlueprintRoleConfig extends Omit<BlueprintRoleResource, 'type' | 'permissions' | 'lifecycle'> {
+  permissions: RolePermissionConfig[]
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }
 
 /**

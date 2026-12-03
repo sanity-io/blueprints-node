@@ -1,4 +1,4 @@
-import type {BlueprintResource} from '../../index.js'
+import type {BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../../index.js'
 import type {
   BlueprintDocumentFunctionResourceEvent,
   BlueprintFunctionResourceContentLakeEvent,
@@ -296,18 +296,46 @@ export interface BlueprintDurableFunctionResource extends BlueprintBaseFunctionR
 // --- Function Config (Input) Types: : `define*Function` method parameter types ---
 
 /**
+ * Options that every function definer accepts, where a reference to another resource can also be the resource itself.
+ * @category Functions Types
+ */
+interface FunctionReferenceConfig {
+  /**
+   * Token provided during function invocation: a robot token resource from {@link defineRobotToken} or
+   * {@link referenceRobotToken}, or a `$.resources.<name>` reference
+   */
+  robotToken?: string | ResourceRef<'sanity.access.robot'>
+  lifecycle?: BlueprintResourceLifecycleConfig
+}
+
+/**
+ * Options that the definers of functions that belong to a project accept.
+ * @category Functions Types
+ */
+interface ProjectFunctionReferenceConfig extends FunctionReferenceConfig {
+  /**
+   * The project that contains the function: a project resource from {@link defineProject} or {@link referenceProject}, or
+   * a project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+}
+
+/**
  * Configuration for defining a base function.
  * @internal
  * @category Functions Types
  * @interface
  */
-export type BlueprintBaseFunctionConfig = Omit<BlueprintBaseFunctionResource, 'type' | 'src'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-}
+export type BlueprintBaseFunctionConfig = Omit<BlueprintBaseFunctionResource, 'type' | 'src' | 'project' | 'robotToken' | 'lifecycle'> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+  }
 
 /**
  * Configuration for defining a document function.
@@ -315,18 +343,22 @@ export type BlueprintBaseFunctionConfig = Omit<BlueprintBaseFunctionResource, 't
  * @category Functions Types
  * @interface
  */
-export type BlueprintDocumentFunctionConfig = Omit<BlueprintDocumentFunctionResource, 'type' | 'src' | 'event'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-  /**
-   * Event configuration specifying when and how the function is triggered
-   * @defaultValue `{on: ['publish']}`
-   */
-  event?: BlueprintDocumentFunctionResourceEvent
-}
+export type BlueprintDocumentFunctionConfig = Omit<
+  BlueprintDocumentFunctionResource,
+  'type' | 'src' | 'event' | 'project' | 'robotToken' | 'lifecycle'
+> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+    /**
+     * Event configuration specifying when and how the function is triggered
+     * @defaultValue `{on: ['publish']}`
+     */
+    event?: BlueprintDocumentFunctionResourceEvent
+  }
 
 /**
  * Configuration for defining a media library asset function.
@@ -334,13 +366,17 @@ export type BlueprintDocumentFunctionConfig = Omit<BlueprintDocumentFunctionReso
  * @category Functions Types
  * @interface
  */
-export type BlueprintMediaLibraryAssetFunctionConfig = Omit<BlueprintMediaLibraryAssetFunctionResource, 'type' | 'src'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-}
+export type BlueprintMediaLibraryAssetFunctionConfig = Omit<
+  BlueprintMediaLibraryAssetFunctionResource,
+  'type' | 'src' | 'project' | 'robotToken' | 'lifecycle'
+> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+  }
 
 /**
  * Configuration for defining a scheduled function.
@@ -348,17 +384,21 @@ export type BlueprintMediaLibraryAssetFunctionConfig = Omit<BlueprintMediaLibrar
  * @category Functions Types
  * @interface
  */
-export type BlueprintScheduledFunctionConfig = Omit<BlueprintScheduledFunctionResource, 'type' | 'src' | 'event'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-  /**
-   * Event configuration specifying when the function is triggered
-   */
-  event: BlueprintScheduledFunctionConfigEvent
-}
+export type BlueprintScheduledFunctionConfig = Omit<
+  BlueprintScheduledFunctionResource,
+  'type' | 'src' | 'event' | 'robotToken' | 'lifecycle'
+> &
+  FunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+    /**
+     * Event configuration specifying when the function is triggered
+     */
+    event: BlueprintScheduledFunctionConfigEvent
+  }
 
 /**
  * Configuration for defining a sync tag invalidate function.
@@ -366,13 +406,17 @@ export type BlueprintScheduledFunctionConfig = Omit<BlueprintScheduledFunctionRe
  * @category Functions Types
  * @interface
  */
-export type BlueprintSyncTagInvalidateFunctionConfig = Omit<BlueprintSyncTagInvalidateFunctionResource, 'type' | 'src'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-}
+export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
+  BlueprintSyncTagInvalidateFunctionResource,
+  'type' | 'src' | 'project' | 'robotToken' | 'lifecycle'
+> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+  }
 
 /**
  * Configuration for defining a queue function.
@@ -382,22 +426,26 @@ export type BlueprintSyncTagInvalidateFunctionConfig = Omit<BlueprintSyncTagInva
  * @category Functions Types
  * @interface
  */
-export type BlueprintQueueFunctionConfig = Omit<BlueprintQueueFunctionResource, 'type' | 'src' | 'event' | 'debounce' | 'throttle'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
+export type BlueprintQueueFunctionConfig = Omit<
+  BlueprintQueueFunctionResource,
+  'type' | 'src' | 'event' | 'debounce' | 'throttle' | 'project' | 'robotToken' | 'lifecycle'
+> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
 
-  /** Optional event configuration that triggers the queue function */
-  event?: BlueprintFunctionResourceContentLakeEvent
+    /** Optional event configuration that triggers the queue function */
+    event?: BlueprintFunctionResourceContentLakeEvent
 
-  /** Optional debounce configuration, as a duration or a full config */
-  debounce?: DebounceInput
+    /** Optional debounce configuration, as a duration or a full config */
+    debounce?: DebounceInput
 
-  /** Optional throttle configuration */
-  throttle?: ThrottleConfigInput
-}
+    /** Optional throttle configuration */
+    throttle?: ThrottleConfigInput
+  }
 
 /**
  * Configuration for defining an event function.
@@ -405,13 +453,14 @@ export type BlueprintQueueFunctionConfig = Omit<BlueprintQueueFunctionResource, 
  * @category Functions Types
  * @interface
  */
-export type BlueprintPubSubFunctionConfig = Omit<BlueprintPubSubFunctionResource, 'type' | 'src'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-}
+export type BlueprintPubSubFunctionConfig = Omit<BlueprintPubSubFunctionResource, 'type' | 'src' | 'project' | 'robotToken' | 'lifecycle'> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+  }
 
 /**
  * Configuration for defining a durable function.
@@ -420,19 +469,23 @@ export type BlueprintPubSubFunctionConfig = Omit<BlueprintPubSubFunctionResource
  * @category Functions Types
  * @interface
  */
-export type BlueprintDurableConfig = Omit<BlueprintDurableFunctionResource, 'type' | 'src' | 'event' | 'durableTimeout'> & {
-  /**
-   * Path to the function source code
-   * @defaultValue `functions/${name}`
-   */
-  src?: string
-  /**
-   * Trigger configuration
-   */
-  event?: BlueprintFunctionResourceContentLakeEvent
-  /**
-   * Total durable execution timeout in seconds.
-   * @defaultValue 86_400 (24 hours)
-   */
-  durableTimeout?: string | number
-}
+export type BlueprintDurableConfig = Omit<
+  BlueprintDurableFunctionResource,
+  'type' | 'src' | 'event' | 'durableTimeout' | 'project' | 'robotToken' | 'lifecycle'
+> &
+  ProjectFunctionReferenceConfig & {
+    /**
+     * Path to the function source code
+     * @defaultValue `functions/${name}`
+     */
+    src?: string
+    /**
+     * Trigger configuration
+     */
+    event?: BlueprintFunctionResourceContentLakeEvent
+    /**
+     * Total durable execution timeout in seconds.
+     * @defaultValue 86_400 (24 hours)
+     */
+    durableTimeout?: string | number
+  }

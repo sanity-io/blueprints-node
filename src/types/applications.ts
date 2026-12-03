@@ -1,4 +1,4 @@
-import type {ApplicationVisibility, BlueprintResource} from '../index.js'
+import type {ApplicationVisibility, BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
 
 /**
  * The set of valid tile footprint families.
@@ -346,7 +346,8 @@ export type BlueprintApplicationViewConfig =
  * @category Resource Types
  * @interface
  */
-export type BlueprintApplicationConfig = Omit<BlueprintApplicationResource, 'type' | 'slug' | 'views' | 'mfManifest'> & {
+export type BlueprintApplicationConfig = Omit<BlueprintApplicationResource, 'type' | 'slug' | 'views' | 'mfManifest' | 'lifecycle'> & {
+  lifecycle?: BlueprintResourceLifecycleConfig
   /**
    * The slug to be used in the application hostname. Must match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`.
    *

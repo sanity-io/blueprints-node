@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
 
 /**
  * The model value carried on a {@link BlueprintAgentResource}.
@@ -51,7 +51,8 @@ export interface BlueprintAgentResource extends BlueprintResource<BlueprintProje
  * @category Resource Types
  * @interface
  */
-export type BlueprintAgentConfig = Omit<BlueprintAgentResource, 'type' | 'src'> & {
+export type BlueprintAgentConfig = Omit<BlueprintAgentResource, 'type' | 'src' | 'lifecycle'> & {
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
   /**
    * Source path for the authored agent package.
    * @defaultValue `agents/${name}`

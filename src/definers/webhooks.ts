@@ -1,4 +1,5 @@
 import {type BlueprintDocumentWebhookConfig, type BlueprintDocumentWebhookResource, validateDocumentWebhook} from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -40,15 +41,16 @@ import {runValidation} from '../utils/validation.js'
  * @returns The webhook resource
  */
 export function defineDocumentWebhook(parameters: BlueprintDocumentWebhookConfig): BlueprintDocumentWebhookResource {
-  // default the display name
-  if (!parameters.displayName) {
-    parameters.displayName = parameters.name.substring(0, 100)
-  }
+  const {project, lifecycle, ...rest} = parameters
 
   const webhookResource: BlueprintDocumentWebhookResource = {
-    ...parameters,
+    ...rest,
+    // default the display name
+    displayName: parameters.displayName || parameters.name.substring(0, 100),
     type: 'sanity.project.webhook',
   }
+  if (project !== undefined) webhookResource.project = toReference(project)
+  if (lifecycle) webhookResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(webhookResource, () => validateDocumentWebhook(webhookResource))
 

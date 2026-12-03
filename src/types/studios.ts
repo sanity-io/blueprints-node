@@ -1,6 +1,6 @@
 import type {WorkspaceSchemaInput} from '@sanity/cli-build/_internal/manifest'
 import type {ConfigEnv, InlineConfig} from 'vite'
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * Custom Vite configuration for the Studio so it can be changed and extended.
@@ -141,7 +141,7 @@ export interface BlueprintStudioResource extends BlueprintResource<BlueprintProj
 export interface BlueprintStudioConfig
   extends Omit<
     BlueprintStudioResource,
-    'type' | 'slug' | 'title' | 'autoUpdates' | 'schemaInputs' | 'workspaces' | 'mfManifest' | 'version'
+    'type' | 'slug' | 'title' | 'autoUpdates' | 'schemaInputs' | 'workspaces' | 'mfManifest' | 'version' | 'project' | 'lifecycle'
   > {
   /**
    * The slug to be used in the studio hostname. Must match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`.
@@ -153,6 +153,16 @@ export interface BlueprintStudioConfig
 
   /** Title for the studio. Defaults to the name of the resource. */
   title?: string
+
+  /**
+   * The project that contains the Studio: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 
   /**
    * Auto update settings for the studio. Defaults to `{enabled: true}`.

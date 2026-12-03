@@ -1,11 +1,14 @@
 import {
   type BlueprintCrossStackReferenceConfig,
-  type BlueprintResource,
+  type BlueprintCrossStackReferenceResource,
   type BlueprintRobotTokenConfig,
   type BlueprintRobotTokenResource,
+  type RobotTokenMembership,
+  type RobotTokenMembershipConfig,
   referenceResource,
   validateRobotToken,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -25,7 +28,7 @@ import {runValidation} from '../utils/validation.js'
  *
  * @example Cross-resource references
  * ```ts
- * defineRole({
+ * const role = defineRole({
  *   name: 'ci-deploy-role',
  *   title: 'CI Deploy Role',
  *   appliesToRobots: true,
@@ -37,7 +40,7 @@ import {runValidation} from '../utils/validation.js'
  *   name: 'ci-robot',
  *   label: 'CI Deploy Robot',
  *   memberships: [{
- *     roleNames: ['$.resources.ci-deploy-role'],
+ *     roleNames: [role],
  *   }],
  * })
  * ```
@@ -48,17 +51,27 @@ import {runValidation} from '../utils/validation.js'
  * @returns The robot token resource
  */
 export function defineRobotToken(parameters: BlueprintRobotTokenConfig): BlueprintRobotTokenResource {
+  const {memberships, lifecycle, ...rest} = parameters
   const label = parameters.label || parameters.name
 
   const robotResource: BlueprintRobotTokenResource = {
-    ...parameters,
+    ...rest,
     label,
     type: 'sanity.access.robot',
+    // malformed memberships pass through untouched, so validation reports them instead of throwing here
+    memberships: Array.isArray(memberships) ? memberships.map(toMembership) : memberships,
   }
+  if (lifecycle) robotResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(robotResource, () => validateRobotToken(robotResource))
 
   return robotResource
+}
+
+function toMembership(membership: RobotTokenMembershipConfig): RobotTokenMembership {
+  if (typeof membership !== 'object' || membership === null) return membership
+  const {roleNames, ...rest} = membership
+  return {...rest, roleNames: Array.isArray(roleNames) ? roleNames.map((role) => toReference(role)) : roleNames}
 }
 
 /**
@@ -78,6 +91,10 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
  * @param params The parameters for referencing the robot token
  * @returns The robot token reference
  */
-export function referenceRobotToken({name, stack, localName}: BlueprintCrossStackReferenceConfig): BlueprintResource {
+export function referenceRobotToken({
+  name,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceConfig): BlueprintCrossStackReferenceResource<'sanity.access.robot'> {
   return referenceResource({name, stack, localName, type: 'sanity.access.robot'})
 }

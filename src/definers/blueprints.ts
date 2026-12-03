@@ -23,6 +23,22 @@ import {formatErrors} from '../utils/validation.js'
  *   ],
  * })
  * ```
+ *
+ * @example Resources that reference each other
+ * ```ts
+ * const project = defineProject({name: 'my-project'})
+ * const dataset = defineDataset({name: 'production', project})
+ * const studio = defineStudio({
+ *   name: 'my-studio',
+ *   root: 'studio',
+ *   project,
+ *   lifecycle: {dependsOn: [dataset]},
+ * })
+ *
+ * defineBlueprint({
+ *   resources: [project, dataset, studio],
+ * })
+ * ```
  * @param blueprintConfig The blueprint configuration
  * @public
  * @category Definers

@@ -28,7 +28,7 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *
  * @example With robot token reference
  * ```ts
- * defineRobotToken({
+ * const robot = defineRobotToken({
  *   name: 'fn-robot',
  *   memberships: [{
  *     resourceType: 'project',
@@ -42,7 +42,7 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *   src: 'functions/sync',
  *   memory: 3,
  *   timeout: 300,
- *   robotToken: '$.resources.fn-robot',
+ *   robotToken: robot,
  *   event: {
  *     on: ['create', 'update'],
  *     filter: "_type == 'product'",

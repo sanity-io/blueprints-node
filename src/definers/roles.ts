@@ -1,13 +1,16 @@
 import {
   type BlueprintCrossStackReferenceConfig,
+  type BlueprintCrossStackReferenceResource,
   type BlueprintProjectRoleResource,
-  type BlueprintResource,
   type BlueprintRoleConfig,
   type BlueprintRoleResource,
+  type RolePermission,
+  type RolePermissionConfig,
   referenceResource,
   validateProjectRole,
   validateRole,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -69,14 +72,20 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
     description: parameters.description,
     appliesToUsers: parameters.appliesToUsers,
     appliesToRobots: parameters.appliesToRobots,
-    permissions: parameters.permissions,
+    // malformed permissions pass through untouched, so validation reports them instead of throwing here
+    permissions: Array.isArray(parameters.permissions) ? parameters.permissions.map(toRolePermission) : parameters.permissions,
   }
 
   if (parameters.lifecycle) {
-    roleResource.lifecycle = parameters.lifecycle
+    roleResource.lifecycle = toLifecycle(parameters.lifecycle)
   }
 
   return roleResource
+}
+
+function toRolePermission(permission: RolePermissionConfig): RolePermission {
+  if (typeof permission !== 'object' || permission === null) return permission
+  return {...permission, name: toReference(permission.name)}
 }
 
 /**
@@ -98,7 +107,7 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
  *
  * @example Cross-resource references
  * ```ts
- * defineProjectRole('my-project-id', {
+ * const role = defineProjectRole('my-project-id', {
  *   name: 'ci-deploy-role',
  *   title: 'CI Deploy Role',
  *   appliesToRobots: true,
@@ -117,7 +126,7 @@ function buildRoleResource(parameters: BlueprintRoleConfig): BlueprintRoleResour
  *   memberships: [{
  *     resourceType: 'project',
  *     resourceId: 'my-project-id',
- *     roleNames: ['$.resources.ci-deploy-role'],
+ *     roleNames: [role],
  *   }],
  * })
  * ```
@@ -159,6 +168,10 @@ export function defineProjectRole(projectId: string, parameters: BlueprintRoleCo
  * @param params The parameters for referencing the role
  * @returns The role reference
  */
-export function referenceRole({name, stack, localName}: BlueprintCrossStackReferenceConfig): BlueprintResource {
+export function referenceRole({
+  name,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceConfig): BlueprintCrossStackReferenceResource<'sanity.access.role'> {
   return referenceResource({name, stack, localName, type: 'sanity.access.role'})
 }

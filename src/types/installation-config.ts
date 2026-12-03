@@ -1,4 +1,4 @@
-import type {BlueprintResource} from '../index.js'
+import type {BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
 
 /**
  * Fields shared by every singleton installation config resource.
@@ -92,4 +92,9 @@ export type BlueprintInstallationConfigResource = BlueprintMediaLibraryConfigRes
  * @category Resource Types
  * @interface
  */
-export type BlueprintMediaLibraryConfigConfig = Omit<BlueprintMediaLibraryConfigResource, 'type' | 'appType' | 'version' | 'mfManifest'>
+export type BlueprintMediaLibraryConfigConfig = Omit<
+  BlueprintMediaLibraryConfigResource,
+  'type' | 'appType' | 'version' | 'mfManifest' | 'lifecycle'
+> & {
+  lifecycle?: BlueprintResourceLifecycleConfig
+}
