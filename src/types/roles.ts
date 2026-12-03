@@ -47,10 +47,10 @@ export interface BlueprintRoleResource extends BlueprintResource<BlueprintProjec
  */
 export interface BlueprintRoleConfig extends Omit<BlueprintRoleResource, 'type' | 'permissions' | 'lifecycle'> {
   /**
-   * The ID of the project that the role belongs to. Without it, the role is scoped to the stack.
-   * Sets `resourceType` to `project` and `resourceId` to the project.
+   * The project that the role belongs to: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID. Without it, the role belongs to the scope of the stack.
    */
-  project?: string
+  project?: string | ResourceRef<'sanity.project'>
   permissions: RolePermissionConfig[]
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

@@ -4,6 +4,7 @@ import {
   type BlueprintProjectRoleResource,
   type BlueprintRoleConfig,
   type BlueprintRoleResource,
+  type ResourceRef,
   type RolePermission,
   type RolePermissionConfig,
   referenceResource,
@@ -54,10 +55,12 @@ import {runValidation} from '../utils/validation.js'
  *
  * @example In a project, for a robot token
  * ```ts
+ * const project = defineProject({name: 'my-project'})
+ *
  * const role = defineRole({
  *   name: 'ci-deploy-role',
  *   title: 'CI Deploy Role',
- *   project: 'my-project-id',
+ *   project,
  *   appliesToRobots: true,
  *   appliesToUsers: false,
  *   permissions: [{name: 'sanity-project-cors', action: 'create'}],
@@ -65,7 +68,7 @@ import {runValidation} from '../utils/validation.js'
  *
  * defineRobotToken({
  *   name: 'ci-robot',
- *   memberships: [{project: 'my-project-id', roleNames: [role]}],
+ *   memberships: [{project, roleNames: [role]}],
  * })
  * ```
  * @param parameters The configuration of the role
@@ -84,11 +87,14 @@ export function defineRole(parameters: BlueprintRoleConfig): BlueprintRoleResour
   return roleResource
 }
 
-function defineRoleInProject(project: string, parameters: BlueprintRoleConfig): BlueprintProjectRoleResource {
+function defineRoleInProject(
+  project: string | ResourceRef<'sanity.project'>,
+  parameters: BlueprintRoleConfig,
+): BlueprintProjectRoleResource {
   const projectRoleResource: BlueprintProjectRoleResource = {
     ...buildRoleResource(parameters),
     resourceType: 'project',
-    resourceId: project,
+    resourceId: toReference(project),
   }
 
   runValidation(projectRoleResource, () => validateProjectRole(projectRoleResource))

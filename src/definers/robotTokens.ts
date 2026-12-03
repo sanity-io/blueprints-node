@@ -63,7 +63,7 @@ export function defineRobotToken(parameters: BlueprintRobotTokenConfig): Bluepri
   }
   if (project !== undefined) {
     robotResource.resourceType = 'project'
-    robotResource.resourceId = project
+    robotResource.resourceId = toReference(project)
   }
   if (lifecycle) robotResource.lifecycle = toLifecycle(lifecycle)
 
@@ -97,7 +97,7 @@ function toMembership(membership: RobotTokenMembershipConfig): RobotTokenMembers
   }
   if (project !== undefined) {
     result.resourceType = 'project'
-    result.resourceId = project
+    result.resourceId = toReference(project)
   }
   return result
 }
