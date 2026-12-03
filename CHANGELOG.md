@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/sanity-io/blueprints-node/compare/v0.36.0...v0.37.0) (2026-12-03)
+
+
+### Features
+
+* accept resources where options reference other resources ([#223](https://github.com/sanity-io/blueprints-node/issues/223)) ([455d7b8](https://github.com/sanity-io/blueprints-node/commit/455d7b839e2e3960a871790482d02c19c52d7338))
+
 ## [0.36.0](https://github.com/sanity-io/blueprints-node/compare/v0.35.0...v0.36.0) (2026-12-03)
 
 
