@@ -1,3 +1,5 @@
+import type {ResourceRef} from '../resources.js'
+
 // --- Function Event Types ---
 
 /**
@@ -102,6 +104,44 @@ export interface BlueprintFunctionResourceEventResourceDataset {
   /** A dataset ID in the format <projectId>.<datasetName>. <datasetName> can be `*` to signify "all datasets in project with ID <projectId>." */
   id: string
 }
+
+/**
+ * The dataset that a function listens to, as passed to a definer: a dataset resource from {@link defineDataset} or
+ * {@link referenceDataset}, or the event resource itself.
+ *
+ * The definer turns a dataset resource into `{type: 'dataset', id: '$.resources.<name>.resourceId'}`.
+ * @category Functions Types
+ */
+export type BlueprintFunctionEventDatasetConfig = BlueprintFunctionResourceEventResourceDataset | ResourceRef<'sanity.project.dataset'>
+
+/**
+ * Event configuration for document functions, as passed to {@link defineDocumentFunction}
+ * @category Functions Types
+ * @interface
+ */
+export type BlueprintDocumentFunctionConfigEvent = Omit<BlueprintDocumentFunctionResourceEvent, 'resource'> & {
+  /** Optional dataset scoping for the function */
+  resource?: BlueprintFunctionEventDatasetConfig
+}
+
+/**
+ * Event configuration for sync tag invalidate functions, as passed to {@link defineSyncTagInvalidateFunction}
+ * @category Functions Types
+ * @interface
+ */
+export type BlueprintSyncTagInvalidateFunctionConfigEvent = Omit<BlueprintSyncTagInvalidateFunctionResourceEvent, 'resource'> & {
+  /** Optional dataset scoping for the function */
+  resource?: BlueprintFunctionEventDatasetConfig
+}
+
+/**
+ * Content Lake event source configuration, as passed to a definer
+ * @category Functions Types
+ */
+export type BlueprintFunctionContentLakeEventConfig =
+  | ({type: 'document'} & BlueprintDocumentFunctionConfigEvent)
+  | ({type: 'media-library'} & BlueprintMediaLibraryFunctionResourceEvent)
+  | ({type: 'sync-tag-invalidate'} & BlueprintSyncTagInvalidateFunctionConfigEvent)
 
 /**
  * Media library resource for scoping media library functions

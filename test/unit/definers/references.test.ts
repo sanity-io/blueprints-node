@@ -1,17 +1,22 @@
 import {describe, expect, test} from 'vitest'
 import {
+  type BlueprintFunctionResourceEventResourceDataset,
   defineContextKnowledgeBase,
   defineContextMcpEndpoint,
   defineCorsOrigin,
   defineDataset,
   defineDocumentFunction,
   defineDocumentWebhook,
+  defineDurableFunction,
   definePermission,
   defineProject,
+  defineQueueFunction,
   defineRobotToken,
   defineRole,
   defineScheduledFunction,
   defineStudio,
+  defineSyncTagInvalidateFunction,
+  referenceDataset,
   referenceProject,
   referenceRobotToken,
 } from '../../../src/index.js'
@@ -116,6 +121,37 @@ describe('resources as references', () => {
     ])
   })
 
+  test('turns a dataset into a webhook dataset reference', () => {
+    const webhook = defineDocumentWebhook({name: 'webhook', dataset, apiVersion: 'v2026-01-01', on: ['create'], url: 'https://example.com'})
+    expect(webhook.dataset).toBe('$.resources.production')
+  })
+
+  test('turns a dataset into the dataset a function event listens to', () => {
+    const resource = {type: 'dataset', id: '$.resources.production.resourceId'}
+    expect(defineDocumentFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({on: ['publish'], resource})
+    expect(defineSyncTagInvalidateFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({resource})
+    expect(defineQueueFunction({name: 'fn', event: {type: 'document', resource: dataset}}).event).toStrictEqual({
+      type: 'document',
+      resource,
+    })
+    expect(defineDurableFunction({name: 'fn', event: {type: 'sync-tag-invalidate', resource: dataset}}).event).toStrictEqual({
+      type: 'sync-tag-invalidate',
+      resource,
+    })
+
+    const shared = referenceDataset({name: 'prod-dataset', stack: 'editorial'})
+    expect(defineDocumentFunction({name: 'fn', event: {resource: shared}}).event?.resource).toStrictEqual({
+      type: 'dataset',
+      id: '$.resources.prod-dataset.resourceId',
+    })
+  })
+
+  test('keeps function event resources as they are', () => {
+    const resource: BlueprintFunctionResourceEventResourceDataset = {type: 'dataset', id: 'abc123.production'}
+    expect(defineDocumentFunction({name: 'fn', event: {resource}}).event?.resource).toStrictEqual(resource)
+    expect(defineSyncTagInvalidateFunction({name: 'fn', event: {resource}}).event?.resource).toStrictEqual(resource)
+  })
+
   test('rejects resources of the wrong type', () => {
     const role = defineRole({name: 'ci-role', title: 'CI', appliesToRobots: true, appliesToUsers: false, permissions: []})
 
@@ -125,5 +161,7 @@ describe('resources as references', () => {
     defineDocumentFunction({name: 'fn', robotToken: role})
     // @ts-expect-error -- a project is not a role
     defineRobotToken({name: 'robot', memberships: [{roleNames: [project]}]})
+    // @ts-expect-error -- a project is not a dataset
+    defineSyncTagInvalidateFunction({name: 'fn', event: {resource: project}})
   })
 })
