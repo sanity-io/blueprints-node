@@ -15,10 +15,11 @@ export interface RolePermission {
 }
 
 /**
- * Configuration for a custom role.
+ * A custom role resource
  * @category Resource Types
  */
-export interface BlueprintRoleConfig extends Omit<BlueprintResource<BlueprintProjectResourceLifecycle>, 'type'> {
+export interface BlueprintRoleResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
+  type: 'sanity.access.role'
   title: string
   description?: string
   appliesToUsers: boolean
@@ -27,11 +28,15 @@ export interface BlueprintRoleConfig extends Omit<BlueprintResource<BlueprintPro
 }
 
 /**
- * A custom role resource
+ * Configuration for a custom role.
  * @category Resource Types
  */
-export interface BlueprintRoleResource extends BlueprintRoleConfig, BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.access.role'
+export interface BlueprintRoleConfig extends Omit<BlueprintRoleResource, 'type'> {
+  /**
+   * The ID of the project that the role belongs to. Without it, the role is scoped to the stack.
+   * Sets `resourceType` to `project` and `resourceId` to the project.
+   */
+  project?: string
 }
 
 /**

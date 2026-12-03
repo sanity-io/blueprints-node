@@ -1,8 +1,11 @@
 import {
   type BlueprintCrossStackReferenceConfig,
+  type BlueprintError,
   type BlueprintResource,
   type BlueprintRobotTokenConfig,
   type BlueprintRobotTokenResource,
+  type RobotTokenMembership,
+  type RobotTokenMembershipConfig,
   referenceResource,
   validateRobotToken,
 } from '../index.js'
@@ -16,8 +19,7 @@ import {runValidation} from '../utils/validation.js'
  * defineRobotToken({
  *   name: 'my-robot',
  *   memberships: [{
- *     resourceType: 'project',
- *     resourceId: 'my-project-id',
+ *     project: 'my-project-id',
  *     roleNames: ['editor'],
  *   }],
  * })
@@ -48,17 +50,51 @@ import {runValidation} from '../utils/validation.js'
  * @returns The robot token resource
  */
 export function defineRobotToken(parameters: BlueprintRobotTokenConfig): BlueprintRobotTokenResource {
+  const {project, memberships, ...rest} = parameters
   const label = parameters.label || parameters.name
 
   const robotResource: BlueprintRobotTokenResource = {
-    ...parameters,
+    ...rest,
     label,
     type: 'sanity.access.robot',
+    // malformed memberships pass through untouched, so validation reports them instead of throwing here
+    memberships: Array.isArray(memberships) ? memberships.map(toMembership) : memberships,
+  }
+  if (project !== undefined) {
+    robotResource.resourceType = 'project'
+    robotResource.resourceId = project
   }
 
-  runValidation(() => validateRobotToken(robotResource))
+  runValidation(() => [
+    ...validateProjectScope(parameters, 'Robot token'),
+    ...(Array.isArray(memberships) ? memberships.flatMap((membership) => validateProjectScope(membership, 'Membership')) : []),
+    ...validateRobotToken(robotResource),
+  ])
 
   return robotResource
+}
+
+function toMembership(membership: RobotTokenMembershipConfig): RobotTokenMembership {
+  if (typeof membership !== 'object' || membership === null) return membership
+  const {project, ...rest} = membership
+  const result: RobotTokenMembership = rest
+  if (project !== undefined) {
+    result.resourceType = 'project'
+    result.resourceId = project
+  }
+  return result
+}
+
+/**
+ * `project` sets `resourceType` and `resourceId`, so it can't be combined with them.
+ * @param scope The robot token or membership options that were passed to the definer
+ * @param label The label used as the prefix of error messages
+ * @returns A list of validation errors
+ */
+function validateProjectScope(scope: unknown, label: string): BlueprintError[] {
+  if (typeof scope !== 'object' || scope === null || !('project' in scope) || scope.project === undefined) return []
+  if (!('resourceType' in scope) && !('resourceId' in scope)) return []
+  return [{type: 'invalid_value', message: `${label} \`project\` can't be combined with \`resourceType\` or \`resourceId\``}]
 }
 
 /**
