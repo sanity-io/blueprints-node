@@ -19,7 +19,9 @@ export {
 } from './load.js'
 export {
   DEFAULT_BLUEPRINTS_API_VERSION,
+  readDeployedStack,
   readStack,
+  StackReadError,
 } from './stack.js'
 export {
   readStackConfigFile,

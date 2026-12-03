@@ -177,3 +177,15 @@ export interface ReadStackOptions extends ReadBlueprintOptions {
   /** The Blueprints API version. Defaults to `SANITY_BLUEPRINTS_API_VERSION` or {@link DEFAULT_BLUEPRINTS_API_VERSION}. */
   apiVersion?: string
 }
+
+/**
+ * Options for {@link readDeployedStack}
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export interface ReadDeployedStackOptions extends Pick<ReadStackOptions, 'token' | 'fetch' | 'apiUrl' | 'apiVersion' | 'env'> {
+  stackId: string
+  scopeType: ScopeType
+  scopeId: string
+}

@@ -2,7 +2,7 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
-import {type DeployedStack, readStack} from '../../../src/resolve/index.js'
+import {type DeployedStack, readDeployedStack, readStack, StackReadError} from '../../../src/resolve/index.js'
 
 const document = {
   blueprintVersion: '2024-10-01',
@@ -139,9 +139,11 @@ describe('readStack', () => {
 
   test('should throw with the API error when the Stack cannot be read', async () => {
     writeConfig({projectId: 'p1', stackId: 'ST-1'})
-    const fetch = vi.fn(async () => jsonResponse({message: 'Stack not found'}, {status: 404}))
+    const fetch = vi.fn(async () => jsonResponse({message: 'Stack not found', errorCode: 'NOT_FOUND'}, {status: 404}))
 
-    await expect(readStack({path: dir, env: null, token: 'tok', fetch})).rejects.toThrow('Failed to read Stack ST-1: 404 Stack not found')
+    const read = readStack({path: dir, env: null, token: 'tok', fetch})
+    await expect(read).rejects.toThrow('Failed to read Stack ST-1: 404 Stack not found')
+    await expect(read).rejects.toMatchObject({name: 'StackReadError', stackId: 'ST-1', status: 404, errorCode: 'NOT_FOUND'})
   })
 
   test('should use the status text when the error body is not JSON', async () => {
@@ -149,5 +151,29 @@ describe('readStack', () => {
     const fetch = vi.fn(async () => new Response('oops', {status: 502, statusText: 'Bad Gateway'}))
 
     await expect(readStack({path: dir, env: null, token: 'tok', fetch})).rejects.toThrow('Failed to read Stack ST-1: 502 Bad Gateway')
+  })
+})
+
+describe('readDeployedStack', () => {
+  test('should read a Stack by its ids without a blueprint', async () => {
+    const fetch = vi.fn(async () => jsonResponse(stack))
+
+    await expect(
+      readDeployedStack({stackId: 'ST-1', scopeType: 'organization', scopeId: 'o1', env: null, token: 'tok', fetch}),
+    ).resolves.toStrictEqual(stack)
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.sanity.io/v2026-06-15/blueprints/stacks/ST-1',
+      expect.objectContaining({
+        headers: expect.objectContaining({'X-Sanity-Scope-Type': 'organization', 'X-Sanity-Scope-Id': 'o1'}),
+      }),
+    )
+  })
+
+  test('should throw a StackReadError with the status when access is denied', async () => {
+    const fetch = vi.fn(async () => jsonResponse({message: 'Forbidden'}, {status: 403}))
+
+    const read = readDeployedStack({stackId: 'ST-1', scopeType: 'project', scopeId: 'p1', env: null, token: 'tok', fetch})
+    await expect(read).rejects.toBeInstanceOf(StackReadError)
+    await expect(read).rejects.toMatchObject({status: 403, message: 'Failed to read Stack ST-1: 403 Forbidden'})
   })
 })
