@@ -138,7 +138,11 @@ export interface BlueprintStudioResource extends BlueprintResource<BlueprintProj
  * @category Resource Types
  * @interface
  */
-export interface BlueprintStudioConfig extends Omit<BlueprintStudioResource, 'type' | 'slug' | 'title' | 'autoUpdates'> {
+export interface BlueprintStudioConfig
+  extends Omit<
+    BlueprintStudioResource,
+    'type' | 'slug' | 'title' | 'autoUpdates' | 'schemaInputs' | 'workspaces' | 'mfManifest' | 'version'
+  > {
   /**
    * The slug to be used in the studio hostname. Must match `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`.
    *

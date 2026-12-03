@@ -92,4 +92,4 @@ export type BlueprintInstallationConfigResource = BlueprintMediaLibraryConfigRes
  * @category Resource Types
  * @interface
  */
-export type BlueprintMediaLibraryConfigConfig = Omit<BlueprintMediaLibraryConfigResource, 'type' | 'appType'>
+export type BlueprintMediaLibraryConfigConfig = Omit<BlueprintMediaLibraryConfigResource, 'type' | 'appType' | 'version' | 'mfManifest'>
