@@ -22,6 +22,7 @@ import {runValidation} from '../utils/validation.js'
  * @category Definers
  * @expandType BlueprintDashboardConfigConfig
  * @returns The Dashboard configuration resource
+ * @hidden
  */
 export function defineDashboard(config: BlueprintDashboardConfigConfig): BlueprintDashboardConfigResource {
   const resource = {
@@ -30,7 +31,7 @@ export function defineDashboard(config: BlueprintDashboardConfigConfig): Bluepri
     type: 'sanity.dashboard.config',
   } satisfies BlueprintDashboardConfigResource
 
-  runValidation(() => validateDashboardConfig(resource))
+  runValidation(resource, () => validateDashboardConfig(resource))
 
   return resource
 }
