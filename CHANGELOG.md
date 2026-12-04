@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.39.0](https://github.com/sanity-io/blueprints-node/compare/v0.38.0...v0.39.0) (2026-12-04)
+
+
+### Features
+
+* add defineDashboard ([#213](https://github.com/sanity-io/blueprints-node/issues/213)) ([217de89](https://github.com/sanity-io/blueprints-node/commit/217de894caea08bc8c77be76e2f28975509660cc))
+
+
+### Bug Fixes
+
+* hide defineDashboard and repair its validation ([#234](https://github.com/sanity-io/blueprints-node/issues/234)) ([24ccf8b](https://github.com/sanity-io/blueprints-node/commit/24ccf8bd201431d8ccf5bd8a9dd9206c595c9080))
+
 ## [0.38.0](https://github.com/sanity-io/blueprints-node/compare/v0.37.0...v0.38.0) (2026-12-03)
 
 
