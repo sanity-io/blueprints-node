@@ -11,6 +11,7 @@ import type {BlueprintResource} from '../index.js'
  * deploy time.
  * @beta
  * @category Resource Types
+ * @hidden
  */
 export interface BlueprintDashboardConfigResource extends BlueprintResource {
   type: 'sanity.dashboard.config'
@@ -27,5 +28,6 @@ export interface BlueprintDashboardConfigResource extends BlueprintResource {
  * @beta
  * @category Resource Types
  * @interface
+ * @hidden
  */
 export type BlueprintDashboardConfigConfig = Pick<BlueprintDashboardConfigResource, 'src'>
