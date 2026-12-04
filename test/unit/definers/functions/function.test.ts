@@ -195,7 +195,6 @@ describe('defineFunction', () => {
     })
 
     test('should reject queue with a schedule event', () => {
-      // @ts-expect-error queue can't be combined with a schedule event
       const fn = defineFunction({name: 'test', event: {type: 'schedule', expression: '0 9 * * *'}, queue: {concurrency: 2}})
       const errors = getValidationErrors(fn)
       expect(errors).toHaveLength(1)
