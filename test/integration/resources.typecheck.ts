@@ -11,6 +11,8 @@ import {
   type BlueprintContextMcpEndpointResource,
   type BlueprintCorsOriginConfig,
   type BlueprintCorsOriginResource,
+  type BlueprintDashboardConfigConfig,
+  type BlueprintDashboardConfigResource,
   type BlueprintDatasetConfig,
   type BlueprintDatasetResource,
   type BlueprintDocumentFunctionResource,
@@ -48,6 +50,7 @@ import {
   defineContextKnowledgeBase,
   defineContextMcpEndpoint,
   defineCorsOrigin,
+  defineDashboard,
   defineDataset,
   defineDocumentFunction,
   defineDocumentWebhook,
@@ -71,6 +74,7 @@ import {
   validateContextKnowledgeBase,
   validateContextMcpEndpoint,
   validateCorsOrigin,
+  validateDashboardConfig,
   validateDataset,
   validateDocumentFunction,
   validateDocumentWebhook,
@@ -285,6 +289,9 @@ const mediaLibraryConfigConfig: BlueprintMediaLibraryConfigConfig = {
 }
 const mediaLibraryConfigResource: BlueprintMediaLibraryConfigResource = defineMediaLibraryConfig(mediaLibraryConfigConfig)
 
+const dashboardConfigConfig: BlueprintDashboardConfigConfig = {src: './src/dashboard.ts'}
+const dashboardConfigResource: BlueprintDashboardConfigResource = defineDashboard(dashboardConfigConfig)
+
 const permissionConfig: BlueprintPermissionConfig = {
   name: 'test-permission',
   title: 'Test Permission',
@@ -420,6 +427,7 @@ const blueprint: Blueprint = {
     documentWebhookResource,
     mediaLibraryAssetFunctionResource,
     mediaLibraryConfigResource,
+    dashboardConfigResource,
     permissionResource,
     contentResource,
     projectRoleResource,
@@ -437,6 +445,7 @@ blueprintModule.stackId = 'stackId'
 validateBlueprint(blueprintModule)
 validateApplication(applicationResource)
 validateMediaLibraryConfig(mediaLibraryConfigResource)
+validateDashboardConfig(dashboardConfigResource)
 validateContextKnowledgeBase(contextKnowledgeBaseResource)
 validateContextMcpEndpoint(contextMcpEndpointResource)
 validateCorsOrigin(corsOriginResource)
