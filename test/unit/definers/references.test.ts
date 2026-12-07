@@ -130,7 +130,7 @@ describe('resources as references', () => {
     const resource = {type: 'dataset', id: '$.resources.production.resourceId'}
     expect(defineDocumentFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({on: ['publish'], resource})
     expect(defineSyncTagInvalidateFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({resource})
-    expect(defineFunction({name: 'fn', event: {type: 'document', resource: dataset}, queue: {}}).event).toStrictEqual({
+    expect(defineFunction({name: 'fn', event: {type: 'document', resource: dataset}, queue: true}).event).toStrictEqual({
       type: 'document',
       on: ['publish'],
       resource,

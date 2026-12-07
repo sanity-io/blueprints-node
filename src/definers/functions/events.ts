@@ -108,13 +108,14 @@ export function buildQueueEvent(
 /**
  * Builds the queue fields of a queue function resource: a numeric `concurrency` becomes `{limit}`, and durations in
  * `debounce` and `throttle` are parsed to seconds. Fields that aren't set are left out so the functions service defaults apply.
- * @param queue The queue configuration passed to `defineFunction`
+ * @param queue The queue configuration passed to `defineFunction`, where `true` means the service defaults
  * @returns The queue fields of the function resource
  * @internal
  */
 export function buildQueueFields(
-  queue: BlueprintFunctionQueueConfig,
+  queue: true | BlueprintFunctionQueueConfig,
 ): Pick<BlueprintQueueFunctionResource, 'concurrency' | 'debounce' | 'throttle' | 'maxAttempts'> {
+  if (queue === true) return {}
   const {concurrency, debounce, throttle, maxAttempts} = queue
   return {
     ...(concurrency !== undefined && {concurrency: typeof concurrency === 'number' ? {limit: concurrency} : concurrency}),

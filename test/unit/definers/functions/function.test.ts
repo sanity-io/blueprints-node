@@ -119,7 +119,7 @@ describe('defineFunction', () => {
 
   describe('queue fields', () => {
     test('should leave the queue fields out when not provided, so the functions service defaults apply', () => {
-      const fn = defineFunction({name: 'test', queue: {}})
+      const fn = defineFunction({name: 'test', queue: true})
       expect(fn.type).toBe('sanity.function.queue')
       for (const key of ['event', 'concurrency', 'debounce', 'throttle', 'maxAttempts']) expect(fn).not.toHaveProperty(key)
     })
@@ -157,17 +157,24 @@ describe('defineFunction', () => {
     })
 
     test('should default `on` to publish in a queued document or media library event, and keep `type`', () => {
-      expect(defineFunction({name: 'test', event: {type: 'document'}, queue: {}}).event).toStrictEqual({type: 'document', on: ['publish']})
+      expect(defineFunction({name: 'test', event: {type: 'document'}, queue: true}).event).toStrictEqual({
+        type: 'document',
+        on: ['publish'],
+      })
       const mediaLibrary = defineFunction({
         name: 'test',
         event: {type: 'media-library', resource: {type: 'media-library', id: 'ml'}},
-        queue: {},
+        queue: true,
       })
       expect(mediaLibrary.event).toStrictEqual({type: 'media-library', on: ['publish'], resource: {type: 'media-library', id: 'ml'}})
     })
 
     test('should keep the type of a queued sync tag invalidate event', () => {
-      const fn = defineFunction({name: 'test', event: {type: 'sync-tag-invalidate', resource: {type: 'dataset', id: 'proj.ds'}}, queue: {}})
+      const fn = defineFunction({
+        name: 'test',
+        event: {type: 'sync-tag-invalidate', resource: {type: 'dataset', id: 'proj.ds'}},
+        queue: true,
+      })
       expect(fn.event).toStrictEqual({type: 'sync-tag-invalidate', resource: {type: 'dataset', id: 'proj.ds'}})
     })
 
@@ -257,10 +264,15 @@ describe('defineFunction', () => {
         type: 'invalid_type',
         message: '`event` must be an object',
       })
-      // @ts-expect-error queue must be an object
+      // @ts-expect-error queue can't be false
+      expect(getValidationErrors(defineFunction({name: 'test', queue: false}))).toContainEqual({
+        type: 'invalid_type',
+        message: '`queue` must be `true` or an object',
+      })
+      // @ts-expect-error queue must be true or an object
       expect(getValidationErrors(defineFunction({name: 'test', queue: 5}))).toContainEqual({
         type: 'invalid_type',
-        message: '`queue` must be an object',
+        message: '`queue` must be `true` or an object',
       })
     })
 

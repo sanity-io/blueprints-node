@@ -552,8 +552,11 @@ export type BlueprintFunctionConfig = BlueprintBaseFunctionConfig &
         sync?: false
         /** What triggers the function. When omitted, the function is invoked directly. */
         event?: BlueprintFunctionEvent
-        /** Run triggered messages through a queue */
-        queue?: BlueprintFunctionQueueConfig
+        /**
+         * Run invocations through a queue. `true` uses the functions service defaults, or pass a config to change them.
+         * Can't be combined with `sync`, or with a `schedule` event.
+         */
+        queue?: true | BlueprintFunctionQueueConfig
       }
   )
 

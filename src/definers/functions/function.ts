@@ -68,7 +68,7 @@ export function defineFunction(
  * Scheduled functions belong to the organization, so they don't take a `project`.
  *
  * `queue` works with direct and event-triggered functions, but not with `schedule` events.
- * `queue.concurrency` can be a number, which is shorthand for `{limit: <number>}`.
+ * `queue: true` queues invocations with the service defaults. `queue.concurrency` can be a number, which is shorthand for `{limit: <number>}`.
  * Queue fields left out use the functions service defaults: `concurrency: {limit: 2, fifo: false}` and `maxAttempts: 3`.
  * Changing `concurrency.fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
  *
@@ -131,6 +131,14 @@ export function defineFunction(
  * ```
  *
  * @example Queued invocations
+ * ```ts
+ * defineFunction({
+ *   name: 'sync-inventory',
+ *   queue: true,
+ * })
+ * ```
+ *
+ * @example Queued invocations with options
  * ```ts
  * defineFunction({
  *   name: 'sync-inventory',

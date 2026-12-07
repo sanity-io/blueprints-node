@@ -187,7 +187,7 @@ const syncTagInvalidateFunction: BlueprintSyncTagInvalidateFunctionResource = de
 
 const queueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'stuff',
-  queue: {},
+  queue: true,
 })
 
 const orderedConcurrency: ConcurrencyConfig = {limit: 5, fifo: true, key: 'event.data.documentId'}
