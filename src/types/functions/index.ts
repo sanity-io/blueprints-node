@@ -425,35 +425,6 @@ export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
   }
 
 /**
- * Configuration for defining a queue function.
- * @public
- * @alpha
- * @hidden
- * @category Functions Types
- * @interface
- */
-export type BlueprintQueueFunctionConfig = Omit<
-  BlueprintQueueFunctionResource,
-  'type' | 'src' | 'event' | 'debounce' | 'throttle' | 'project' | 'robotToken' | 'lifecycle'
-> &
-  ProjectFunctionReferenceConfig & {
-    /**
-     * Path to the function source code
-     * @defaultValue `functions/${name}`
-     */
-    src?: string
-
-    /** Optional event configuration that triggers the queue function */
-    event?: BlueprintFunctionContentLakeEventConfig
-
-    /** Optional debounce configuration, as a duration or a full config */
-    debounce?: DebounceInput
-
-    /** Optional throttle configuration */
-    throttle?: ThrottleConfigInput
-  }
-
-/**
  * Configuration for defining an event function.
  * @public
  * @category Functions Types

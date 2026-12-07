@@ -7,8 +7,18 @@ import type {
   BlueprintScheduledFunctionExpressionResourceEvent,
   BlueprintScheduledFunctionResourceEvent,
 } from '../../index.js'
-import {toDocumentEvent} from '../../utils/function-events.js'
+import type {
+  BlueprintFunctionDocumentEvent,
+  BlueprintFunctionMediaLibraryEvent,
+  BlueprintFunctionQueueConfig,
+  BlueprintFunctionResourceContentLakeEvent,
+  BlueprintFunctionSyncTagInvalidateEvent,
+  BlueprintQueueFunctionResource,
+} from '../../types/functions/index.js'
+import {createDebounceObject} from '../../utils/debounce.js'
+import {toDocumentEvent, toSyncTagInvalidateEvent} from '../../utils/function-events.js'
 import {parseScheduledExpression} from '../../utils/schedule-parser.js'
+import {createThrottleObject} from '../../utils/throttle.js'
 import {BASE_EVENT_KEYS} from './base-event.js'
 
 type DocumentFunctionEventKey = keyof BlueprintDocumentFunctionResourceEvent
@@ -73,6 +83,45 @@ export function buildScheduledEvent(event: BlueprintScheduledFunctionConfigEvent
     return cronStringToExplicitEvent(parseScheduledExpression(cleanEvent.expression))
   }
   return cleanEvent as BlueprintScheduledFunctionResourceEvent
+}
+
+/**
+ * Builds the event of a queue function. Same as the event of the matching non-queued function, with `type` kept
+ * because the queue event is keyed by it.
+ * @param event A document, media library or sync tag invalidate event
+ * @returns The event of the queue function resource
+ * @internal
+ */
+export function buildQueueEvent(
+  event: BlueprintFunctionDocumentEvent | BlueprintFunctionMediaLibraryEvent | BlueprintFunctionSyncTagInvalidateEvent,
+): BlueprintFunctionResourceContentLakeEvent {
+  switch (event.type) {
+    case 'document':
+      return {...buildDocumentEvent(event), type: 'document'}
+    case 'media-library':
+      return {...buildMediaLibraryEvent(event), type: 'media-library'}
+    case 'sync-tag-invalidate':
+      return {...toSyncTagInvalidateEvent(event), type: 'sync-tag-invalidate'}
+  }
+}
+
+/**
+ * Builds the queue fields of a queue function resource: a numeric `concurrency` becomes `{limit}`, and durations in
+ * `debounce` and `throttle` are parsed to seconds. Fields that aren't set are left out so the functions service defaults apply.
+ * @param queue The queue configuration passed to `defineFunction`
+ * @returns The queue fields of the function resource
+ * @internal
+ */
+export function buildQueueFields(
+  queue: BlueprintFunctionQueueConfig,
+): Pick<BlueprintQueueFunctionResource, 'concurrency' | 'debounce' | 'throttle' | 'maxAttempts'> {
+  const {concurrency, debounce, throttle, maxAttempts} = queue
+  return {
+    ...(concurrency !== undefined && {concurrency: typeof concurrency === 'number' ? {limit: concurrency} : concurrency}),
+    ...(debounce !== undefined && {debounce: createDebounceObject(debounce)}),
+    ...(throttle !== undefined && {throttle: createThrottleObject(throttle)}),
+    ...(maxAttempts !== undefined && {maxAttempts}),
+  }
 }
 
 /**

@@ -1,6 +1,7 @@
 import {describe, expect, test} from 'vitest'
 import {type BlueprintFunctionEvent, defineDataset, defineFunction, defineProject, defineRobotToken} from '../../../../src/index.js'
 import {getValidationErrors} from '../../../../src/utils/validation.js'
+import {defineBlueprintForResource} from '../../../helpers/index.js'
 
 describe('defineFunction', () => {
   describe('direct and sync', () => {
@@ -113,6 +114,75 @@ describe('defineFunction', () => {
       const fn = defineFunction({name: 'test', event: {type: 'document', on: ['update']}, queue: {concurrency: 2}})
       expect(fn).toMatchObject({type: 'sanity.function.queue', event: {type: 'document', on: ['update']}, concurrency: {limit: 2}})
       expect(getValidationErrors(fn)).toStrictEqual([])
+    })
+  })
+
+  describe('queue fields', () => {
+    test('should leave the queue fields out when not provided, so the functions service defaults apply', () => {
+      const fn = defineFunction({name: 'test', queue: {}})
+      expect(fn.type).toBe('sanity.function.queue')
+      for (const key of ['event', 'concurrency', 'debounce', 'throttle', 'maxAttempts']) expect(fn).not.toHaveProperty(key)
+    })
+
+    test('should pass a full concurrency config through unchanged', () => {
+      const concurrency = {limit: 5, fifo: true, key: 'event.data.documentId'}
+      expect(defineFunction({name: 'test', queue: {concurrency}}).concurrency).toStrictEqual(concurrency)
+    })
+
+    test('should parse a debounce given as a number, a duration string or a config', () => {
+      expect(defineFunction({name: 'test', queue: {debounce: 69}}).debounce).toStrictEqual({window: 69})
+      expect(defineFunction({name: 'test', queue: {debounce: '69s'}}).debounce).toStrictEqual({window: 69})
+      expect(
+        defineFunction({name: 'test', queue: {debounce: {window: '69s', maxWindow: '1 hour', key: 'event.data._id'}}}).debounce,
+      ).toStrictEqual({
+        window: 69,
+        maxWindow: 3_600,
+        key: 'event.data._id',
+      })
+    })
+
+    test('should parse a throttle period and keep the rest of the config', () => {
+      const fn = defineFunction({name: 'test', queue: {throttle: {limit: 100, period: '1 minute', burst: 10, key: 'event.data.tenantId'}}})
+      expect(fn.throttle).toStrictEqual({limit: 100, period: 60, burst: 10, key: 'event.data.tenantId'})
+    })
+
+    test('should combine debounce and throttle', () => {
+      const fn = defineFunction({name: 'test', queue: {debounce: '30s', throttle: {limit: 10, period: 60}}})
+      expect(fn).toMatchObject({debounce: {window: 30}, throttle: {limit: 10, period: 60}})
+    })
+
+    test('should throw if a duration cannot be parsed', () => {
+      expect(() => defineFunction({name: 'test', queue: {debounce: 'invalid'}})).toThrow('Invalid duration: invalid')
+      expect(() => defineFunction({name: 'test', queue: {throttle: {limit: 10, period: 'invalid'}}})).toThrow('Invalid duration: invalid')
+    })
+
+    test('should default `on` to publish in a queued document or media library event, and keep `type`', () => {
+      expect(defineFunction({name: 'test', event: {type: 'document'}, queue: {}}).event).toStrictEqual({type: 'document', on: ['publish']})
+      const mediaLibrary = defineFunction({
+        name: 'test',
+        event: {type: 'media-library', resource: {type: 'media-library', id: 'ml'}},
+        queue: {},
+      })
+      expect(mediaLibrary.event).toStrictEqual({type: 'media-library', on: ['publish'], resource: {type: 'media-library', id: 'ml'}})
+    })
+
+    test('should keep the type of a queued sync tag invalidate event', () => {
+      const fn = defineFunction({name: 'test', event: {type: 'sync-tag-invalidate', resource: {type: 'dataset', id: 'proj.ds'}}, queue: {}})
+      expect(fn.event).toStrictEqual({type: 'sync-tag-invalidate', resource: {type: 'dataset', id: 'proj.ds'}})
+    })
+
+    test('should report queue validation errors when the function is put in a blueprint', () => {
+      const valid = defineFunction({
+        name: 'test',
+        queue: {concurrency: {limit: 1, fifo: true}, debounce: {window: 30, key: 'event.data._id'}},
+      })
+      expect(() => defineBlueprintForResource(valid)).not.toThrow()
+      expect(() => defineBlueprintForResource(defineFunction({name: 'test', queue: {concurrency: {limit: 1}}}))).toThrow(
+        'A `concurrency` limit of 1 needs `fifo: true`',
+      )
+      expect(() =>
+        defineBlueprintForResource(defineFunction({name: 'test', queue: {throttle: {limit: 10, period: 60, burst: 11}}})),
+      ).toThrow('`burst` must be less than or equal to `limit`')
     })
   })
 

@@ -16,7 +16,6 @@ import {
   definePermission,
   defineProjectRole,
   definePubSubFunction,
-  defineQueueFunction,
   defineResource,
   defineRole,
   defineScheduledFunction,
@@ -121,10 +120,6 @@ describe('package imports', () => {
 
   it('should import defineSyncTagInvalidateFunction', () => {
     expect(defineSyncTagInvalidateFunction).toBeInstanceOf(Function)
-  })
-
-  it('should import defineQueueFunction', () => {
-    expect(defineQueueFunction).toBeInstanceOf(Function)
   })
 
   it('should import definePubSubFunction', () => {
