@@ -252,8 +252,6 @@ export interface BlueprintSyncTagInvalidateFunctionResource extends BlueprintBas
 /**
  * A function resource triggered by sync tag invalidate events
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionResource, QueueConfig {
   type: 'sanity.function.queue'
