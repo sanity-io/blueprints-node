@@ -55,13 +55,13 @@
     "typecheck": "tsc --noEmit --project tsconfig.test.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
-    "@sanity/cli-build": "^7.1.1",
+    "@biomejs/biome": "2.6.10",
+    "@sanity/cli-build": "^7.7.2",
     "@types/node": "^22",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^7.0.2",
-    "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@sanity/cli-build": ">= 6",
@@ -89,6 +89,6 @@
     "fsevents@2.3.3": true
   },
   "dependencies": {
-    "parse-duration": "^2.1.9"
+    "parse-duration": "^2.1.11"
   }
 }
