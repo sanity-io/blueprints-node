@@ -56,8 +56,6 @@ interface BlueprintCommonFunctionResource extends BlueprintResource {
 /**
  * Configuration used for Queue function types.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 interface QueueConfig {
   /**
@@ -84,8 +82,6 @@ interface QueueConfig {
  *
  * Changing `fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ConcurrencyConfig {
   /**
@@ -110,8 +106,6 @@ export interface ConcurrencyConfig {
  * Configuration used when throttling Queue function types.
  * Starts at most `limit` messages per `period`; messages over the rate stay queued and are delivered late, not dropped.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ThrottleConfig {
   /**
@@ -137,8 +131,6 @@ export interface ThrottleConfig {
 /**
  * Throttle configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
   /**
@@ -151,8 +143,6 @@ export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
 /**
  * Configuration used when debouncing Queue or Workflow function types.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface DebounceConfig {
   /**
@@ -172,8 +162,6 @@ export interface DebounceConfig {
 /**
  * Debounce configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'maxWindow'> {
   /**
@@ -193,8 +181,6 @@ export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'ma
  * Debounce configuration accepted by a function definer, either as a bare duration
  * used as the window, or as a full config.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export type DebounceInput = string | number | DebounceConfigInput
 
