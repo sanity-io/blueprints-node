@@ -800,3 +800,69 @@ function validateKeyPath(key: unknown): BlueprintError[] {
   }
   return []
 }
+
+const FUNCTION_EVENT_TYPES = ['document', 'media-library', 'sync-tag-invalidate', 'schedule']
+
+/**
+ * Validates the configuration that is passed to `defineFunction`, before it is turned into a resource.
+ * Checks that the trigger modes don't conflict: `sync` can't be combined with `event` or `queue`,
+ * and `queue` can't be combined with a `schedule` event.
+ * @param config The function configuration to validate
+ * @hidden
+ * @category Functions Types
+ * @returns Array of validation errors, empty if valid
+ */
+export function validateFunctionConfig(config: unknown): BlueprintError[] {
+  if (!config) return [{type: 'invalid_value', message: 'Function config must be provided'}]
+  if (typeof config !== 'object') return [{type: 'invalid_type', message: 'Function config must be an object'}]
+
+  const errors: BlueprintError[] = []
+  const {sync, event, queue} = config as {sync?: unknown; event?: unknown; queue?: unknown}
+
+  if (sync !== undefined && typeof sync !== 'boolean') {
+    errors.push({type: 'invalid_type', message: '`sync` must be a boolean'})
+  }
+
+  if (sync === true && event !== undefined) {
+    errors.push({
+      type: 'invalid_value',
+      message:
+        '`sync` cannot be combined with `event`. Remove `sync` to trigger the function from an event, or remove `event` to invoke it synchronously.',
+    })
+  }
+  if (sync === true && queue !== undefined) {
+    errors.push({
+      type: 'invalid_value',
+      message:
+        '`sync` cannot be combined with `queue`. Remove `sync` to queue invocations, or remove `queue` to invoke the function synchronously.',
+    })
+  }
+
+  if (queue !== undefined && (typeof queue !== 'object' || queue === null)) {
+    errors.push({type: 'invalid_type', message: '`queue` must be an object'})
+  }
+
+  if (event !== undefined) {
+    if (typeof event !== 'object' || event === null) {
+      errors.push({type: 'invalid_type', message: '`event` must be an object'})
+    } else {
+      const {type} = event as {type?: unknown}
+      if (type === undefined) {
+        errors.push({
+          type: 'missing_parameter',
+          message: `\`event.type\` is required, and must be one of ${FUNCTION_EVENT_TYPES.join(', ')}`,
+        })
+      } else if (typeof type !== 'string' || !FUNCTION_EVENT_TYPES.includes(type)) {
+        errors.push({type: 'invalid_value', message: `\`event.type\` must be one of ${FUNCTION_EVENT_TYPES.join(', ')}`})
+      } else if (type === 'schedule' && queue !== undefined) {
+        errors.push({
+          type: 'invalid_value',
+          message:
+            '`queue` cannot be combined with a `schedule` event. Remove `queue`, or use a `document`, `media-library` or `sync-tag-invalidate` event.',
+        })
+      }
+    }
+  }
+
+  return errors
+}

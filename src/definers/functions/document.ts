@@ -1,17 +1,10 @@
-import {
-  type BlueprintDocumentFunctionConfig,
-  type BlueprintDocumentFunctionConfigEvent,
-  type BlueprintDocumentFunctionResource,
-  type BlueprintDocumentFunctionResourceEvent,
-  validateDocumentFunction,
+import type {
+  BlueprintDocumentFunctionConfig,
+  BlueprintDocumentFunctionResource,
+  BlueprintDocumentFunctionResourceEvent,
 } from '../../index.js'
-import {toDocumentEvent} from '../../utils/function-events.js'
-import {runValidation} from '../../utils/validation.js'
-import {BASE_EVENT_KEYS} from './base-event.js'
-import {defineFunction} from './index.js'
-
-type DocumentFunctionEventKey = keyof BlueprintDocumentFunctionResourceEvent
-const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersions', 'resource', ...BASE_EVENT_KEYS.values()])
+import {DOCUMENT_EVENT_KEYS} from './events.js'
+import {defineFunction} from './function.js'
 
 /**
  * Defines a function that is triggered by document events in Sanity datasets.
@@ -73,10 +66,8 @@ export function defineDocumentFunction(
 export function defineDocumentFunction(
   functionConfig: BlueprintDocumentFunctionConfig & Partial<BlueprintDocumentFunctionResourceEvent>,
 ): BlueprintDocumentFunctionResource {
-  const {name, src, event: eventConfig, timeout, memory, env, robotToken, project, runtime, ...maybeEvent} = functionConfig
+  const {event: eventConfig, ...maybeEvent} = functionConfig
 
-  // event validation and normalization
-  let event: BlueprintDocumentFunctionResourceEvent
   if (eventConfig) {
     // `event` was specified, but event keys (aggregated in `maybeEvent`) were also specified at the top level. ambiguous and deprecated usage.
     const duplicateKeys = Array.from(DOCUMENT_EVENT_KEYS).filter((key) => key in maybeEvent)
@@ -85,40 +76,12 @@ export function defineDocumentFunction(
         `\`event\` properties should be specified under the \`event\` key - specifying them at the top level is deprecated. The following keys were specified at the top level: ${duplicateKeys.map((k) => `\`${k}\``).join(', ')}`,
       )
     }
-
-    event = buildDocumentFunctionEvent(eventConfig)
   } else {
-    event = buildDocumentFunctionEvent(maybeEvent)
     // deprecated usage of putting event properties at the top level, warn about this.
     console.warn(
       '⚠️ Deprecated usage of `defineDocumentFunction`: prefer to put `event` properties under the `event` key rather than at the top level.',
     )
   }
 
-  const functionResource: BlueprintDocumentFunctionResource = {
-    ...defineFunction(functionConfig, {skipValidation: true}),
-    type: 'sanity.function.document',
-    event,
-  }
-
-  runValidation(functionResource, () => validateDocumentFunction(functionResource))
-
-  return functionResource
-}
-
-/**
- * Builds a document function event configuration from partial event properties.
- * Filters out non-event properties and applies defaults.
- * @param event Partial document function event configuration
- * @returns Complete document function event configuration
- */
-function buildDocumentFunctionEvent(event: BlueprintDocumentFunctionConfigEvent): BlueprintDocumentFunctionResourceEvent {
-  const cleanEvent: BlueprintDocumentFunctionConfigEvent = Object.fromEntries(
-    Object.entries(event).filter(([key]) => DOCUMENT_EVENT_KEYS.has(key as DocumentFunctionEventKey)),
-  )
-
-  return toDocumentEvent({
-    on: cleanEvent.on || ['publish'],
-    ...cleanEvent,
-  })
+  return defineFunction({...functionConfig, event: {...(eventConfig ?? maybeEvent), type: 'document'}})
 }

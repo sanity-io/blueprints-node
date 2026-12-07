@@ -3,7 +3,7 @@ import {toLifecycle, toReference} from '../../utils/references.js'
 import {runValidation} from '../../utils/validation.js'
 
 /**
- * Defines a base function resource with common properties.
+ * Builds a base function resource with common properties.
  *
  * @param functionConfig The configuration for the function
  * @param options Optional configuration including validation options
@@ -12,7 +12,7 @@ import {runValidation} from '../../utils/validation.js'
  * @expandType BlueprintBaseFunctionConfig
  * @returns The validated function resource
  */
-export function defineFunction(
+export function defineBaseFunction(
   functionConfig: BlueprintBaseFunctionConfig,
   options?: {skipValidation?: boolean; scopeType?: 'organization'},
 ): BlueprintBaseFunctionResource {

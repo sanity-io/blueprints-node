@@ -1,11 +1,6 @@
-import {
-  type BlueprintSyncTagInvalidateFunctionConfig,
-  type BlueprintSyncTagInvalidateFunctionResource,
-  validateSyncTagInvalidateFunction,
-} from '../../index.js'
-import {toSyncTagInvalidateEvent} from '../../utils/function-events.js'
-import {runValidation} from '../../utils/validation.js'
-import {defineFunction} from './index.js'
+import type {BlueprintSyncTagInvalidateFunctionConfig, BlueprintSyncTagInvalidateFunctionResource} from '../../index.js'
+import {defineFunction} from './function.js'
+
 /**
  * Defines a function that is triggered on a sync tag invalidate event.
  *
@@ -51,15 +46,5 @@ import {defineFunction} from './index.js'
 export function defineSyncTagInvalidateFunction(
   functionConfig: BlueprintSyncTagInvalidateFunctionConfig,
 ): BlueprintSyncTagInvalidateFunctionResource {
-  const {event} = functionConfig
-
-  const functionResource: BlueprintSyncTagInvalidateFunctionResource = {
-    ...defineFunction(functionConfig, {skipValidation: true}),
-    type: 'sanity.function.sync-tag-invalidate',
-    ...(event?.resource ? {event: toSyncTagInvalidateEvent(event)} : {}),
-  }
-
-  runValidation(functionResource, () => validateSyncTagInvalidateFunction(functionResource))
-
-  return functionResource
+  return defineFunction({...functionConfig, event: {...functionConfig.event, type: 'sync-tag-invalidate'}})
 }

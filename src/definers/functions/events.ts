@@ -1,0 +1,90 @@
+import type {
+  BlueprintDocumentFunctionConfigEvent,
+  BlueprintDocumentFunctionResourceEvent,
+  BlueprintMediaLibraryFunctionResourceEvent,
+  BlueprintScheduledFunctionConfigEvent,
+  BlueprintScheduledFunctionExplicitResourceEvent,
+  BlueprintScheduledFunctionExpressionResourceEvent,
+  BlueprintScheduledFunctionResourceEvent,
+} from '../../index.js'
+import {toDocumentEvent} from '../../utils/function-events.js'
+import {parseScheduledExpression} from '../../utils/schedule-parser.js'
+import {BASE_EVENT_KEYS} from './base-event.js'
+
+type DocumentFunctionEventKey = keyof BlueprintDocumentFunctionResourceEvent
+type MediaLibraryFunctionEventKey = keyof BlueprintMediaLibraryFunctionResourceEvent
+type ScheduledFunctionEventKey =
+  | keyof BlueprintScheduledFunctionExplicitResourceEvent
+  | keyof BlueprintScheduledFunctionExpressionResourceEvent
+
+export const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersions', 'resource', ...BASE_EVENT_KEYS.values()])
+const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resource', ...BASE_EVENT_KEYS.values()])
+const SCHEDULED_EVENT_KEYS = new Set<ScheduledFunctionEventKey>(['minute', 'hour', 'dayOfWeek', 'month', 'dayOfMonth', 'expression'])
+
+/**
+ * Builds a document function event from event properties.
+ * Filters out non-event properties, defaults `on` to `['publish']` and turns a dataset resource into the event resource.
+ * @param event Document event properties
+ * @returns The event of the function resource
+ * @internal
+ */
+export function buildDocumentEvent(event: BlueprintDocumentFunctionConfigEvent): BlueprintDocumentFunctionResourceEvent {
+  const cleanEvent: BlueprintDocumentFunctionConfigEvent = Object.fromEntries(
+    Object.entries(event).filter(([key]) => DOCUMENT_EVENT_KEYS.has(key as DocumentFunctionEventKey)),
+  )
+
+  return toDocumentEvent({
+    on: cleanEvent.on || ['publish'],
+    ...cleanEvent,
+  })
+}
+
+/**
+ * Builds a media library function event from event properties.
+ * Filters out non-event properties and defaults `on` to `['publish']`.
+ * @param event Media library event properties
+ * @returns The event of the function resource
+ * @internal
+ */
+export function buildMediaLibraryEvent(event: BlueprintMediaLibraryFunctionResourceEvent): BlueprintMediaLibraryFunctionResourceEvent {
+  const cleanEvent = Object.fromEntries(
+    Object.entries(event).filter(([key]) => MEDIA_LIBRARY_EVENT_KEYS.has(key as MediaLibraryFunctionEventKey)),
+  ) as BlueprintMediaLibraryFunctionResourceEvent
+
+  return {
+    on: cleanEvent.on || ['publish'],
+    ...cleanEvent,
+  }
+}
+
+/**
+ * Builds a scheduled function event from event properties.
+ * Filters out non-event properties and normalizes `expression` to explicit cron fields.
+ * @param event Scheduled event properties
+ * @returns The event of the function resource
+ * @internal
+ */
+export function buildScheduledEvent(event: BlueprintScheduledFunctionConfigEvent): BlueprintScheduledFunctionResourceEvent {
+  const cleanEvent = Object.fromEntries(
+    Object.entries(event).filter(([key]) => SCHEDULED_EVENT_KEYS.has(key as ScheduledFunctionEventKey)),
+  ) as BlueprintScheduledFunctionConfigEvent
+
+  if ('expression' in cleanEvent && typeof cleanEvent.expression === 'string') {
+    return cronStringToExplicitEvent(parseScheduledExpression(cleanEvent.expression))
+  }
+  return cleanEvent as BlueprintScheduledFunctionResourceEvent
+}
+
+/**
+ * Converts a cron expression string (minute hour dayOfMonth month dayOfWeek) to explicit event fields.
+ * @param cron Cron string with five space-separated fields
+ * @returns Explicit scheduled event with minute, hour, dayOfMonth, month, dayOfWeek
+ */
+function cronStringToExplicitEvent(cron: string): BlueprintScheduledFunctionExplicitResourceEvent {
+  const parts = cron.trim().split(/\s+/)
+  if (parts.length !== 5) {
+    throw new Error(`Invalid cron string: expected 5 fields, got ${parts.length}`)
+  }
+  const [minute, hour, dayOfMonth, month, dayOfWeek] = parts
+  return {minute, hour, dayOfMonth, month, dayOfWeek}
+}

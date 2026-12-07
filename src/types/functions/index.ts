@@ -495,3 +495,105 @@ export type BlueprintDurableConfig = Omit<
      */
     durableTimeout?: string | number
   }
+
+// --- Unified `defineFunction` types ---
+
+/**
+ * Queue behaviour for a function: how many messages run at once, and how they are debounced, throttled and retried.
+ * @category Functions Types
+ */
+export interface BlueprintFunctionQueueConfig {
+  /**
+   * How many messages run at once.
+   * A number is shorthand for `{limit: <number>}`; use the full config to also process messages in order.
+   * @defaultValue `{limit: 2, fifo: false}`
+   */
+  concurrency?: number | ConcurrencyConfig
+  /** Debounce configuration, as a duration or a full config */
+  debounce?: DebounceInput
+  /** Throttle configuration */
+  throttle?: ThrottleConfigInput
+  /**
+   * Total delivery attempts per message, at most 100.
+   * @defaultValue `3`
+   */
+  maxAttempts?: number
+}
+
+/**
+ * Event that triggers a function when a document in a dataset changes.
+ * @category Functions Types
+ */
+export type BlueprintFunctionDocumentEvent = {type: 'document'} & BlueprintDocumentFunctionConfigEvent
+
+/**
+ * Event that triggers a function when an asset in a media library changes.
+ * @category Functions Types
+ */
+export type BlueprintFunctionMediaLibraryEvent = {type: 'media-library'} & BlueprintMediaLibraryFunctionResourceEvent
+
+/**
+ * Event that triggers a function when sync tags are invalidated.
+ * @category Functions Types
+ */
+export type BlueprintFunctionSyncTagInvalidateEvent = {type: 'sync-tag-invalidate'} & BlueprintSyncTagInvalidateFunctionConfigEvent
+
+/**
+ * Event that triggers a function on a schedule, given as a cron expression, natural language, or explicit cron fields.
+ * Scheduled functions belong to the organization, so they don't take a `project`.
+ * @category Functions Types
+ */
+export type BlueprintFunctionScheduleEvent = {
+  type: 'schedule'
+  /** IANA timezone that the schedule runs in */
+  timezone?: IanaTimezone
+} & BlueprintScheduledFunctionConfigEvent
+
+/**
+ * The events that can trigger a function, keyed by `type`.
+ * @category Functions Types
+ */
+export type BlueprintFunctionEvent =
+  | BlueprintFunctionDocumentEvent
+  | BlueprintFunctionMediaLibraryEvent
+  | BlueprintFunctionSyncTagInvalidateEvent
+  | BlueprintFunctionScheduleEvent
+
+/**
+ * Configuration for defining a function with {@link defineFunction}.
+ *
+ * A function has at most one trigger mode: direct invoke (the default), `sync: true`, or an `event`.
+ * `sync` can't be combined with `event` or `queue`. `queue` works with direct and event-triggered functions,
+ * but not with `schedule` events.
+ * @public
+ * @category Functions Types
+ */
+export type BlueprintFunctionConfig = BlueprintBaseFunctionConfig &
+  (
+    | {
+        /** Invoke the function synchronously */
+        sync: true
+        event?: undefined
+        queue?: undefined
+      }
+    | {
+        /** Invoke the function synchronously. Can't be combined with `event` or `queue`. */
+        sync?: false
+        /** What triggers the function. When omitted, the function is invoked directly. */
+        event?: BlueprintFunctionEvent
+        /** Run triggered messages through a queue */
+        queue?: BlueprintFunctionQueueConfig
+      }
+  )
+
+/**
+ * A resource made by {@link defineFunction}, whose `type` depends on the trigger.
+ * @category Functions Types
+ */
+export type BlueprintFunctionResource =
+  | BlueprintDocumentFunctionResource
+  | BlueprintMediaLibraryAssetFunctionResource
+  | BlueprintSyncTagInvalidateFunctionResource
+  | BlueprintScheduledFunctionResource
+  | BlueprintPubSubFunctionResource
+  | BlueprintQueueFunctionResource
