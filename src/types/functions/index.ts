@@ -409,7 +409,7 @@ export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
   }
 
 /**
- * Configuration for defining an event function.
+ * Configuration for defining a PubSub function.
  * @public
  * @category Functions Types
  * @interface
@@ -537,7 +537,7 @@ export type BlueprintFunctionConfig = BlueprintBaseFunctionConfig &
         /** What triggers the function. When omitted, the function is invoked directly. */
         event?: BlueprintFunctionEvent
         /**
-         * Run invocations through a queue. `true` uses the functions service defaults, or pass a config to change them.
+         * Run invocations through a queue. `true` uses the defaults of `concurrency: {limit: 2, fifo: false}` and `maxAttempts: 3`, or pass a config to change them.
          * Can't be combined with `sync`, or with a `schedule` event.
          */
         queue?: true | BlueprintFunctionQueueConfig
