@@ -70,6 +70,9 @@ export function defineDataset(parameters: BlueprintDatasetConfig): BlueprintData
 /**
  * Creates a reference to a dataset in another stack.
  *
+ * The reference is for options in the blueprint and is resolved when the blueprint is deployed. To read the deployed
+ * name of a dataset in studio or app code, use `resources.dataset()` from `@sanity/blueprints/discovery`.
+ *
  * @example
  * ```ts
  * referenceDataset({

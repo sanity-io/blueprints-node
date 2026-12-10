@@ -35,6 +35,9 @@ export function defineResource(resourceConfig: Partial<BlueprintResource>): Blue
 
 /**
  * Creates a reference to a resource in another stack
+ *
+ * The reference is for options in the blueprint. To read the deployed ID or name of a resource in studio or app code, use
+ * `resources` from `@sanity/blueprints/discovery`.
  * @param params The parameters for referencing the resource
  * @category Definers
  * @expandType BlueprintCrossStackReferenceResourceConfig

@@ -155,6 +155,9 @@ export function defineProjectRole(projectId: string, parameters: BlueprintRoleCo
 /**
  * Creates a reference to a role in another stack.
  *
+ * The reference is for options in the blueprint and is resolved when the blueprint is deployed. To read the deployed
+ * name of a role in studio or app code, use `resources.role()` from `@sanity/blueprints/discovery`.
+ *
  * @example
  * ```ts
  * referenceRole({

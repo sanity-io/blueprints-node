@@ -47,6 +47,9 @@ export function defineProject(parameters: BlueprintProjectConfig): BlueprintProj
 /**
  * Creates a reference to a project in another stack.
  *
+ * The reference is for options in the blueprint and is resolved when the blueprint is deployed. To read the deployed
+ * ID of a project in studio or app code, use `resources.project()` from `@sanity/blueprints/discovery`.
+ *
  * @example
  * ```ts
  * const project = referenceProject({

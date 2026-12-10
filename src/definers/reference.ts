@@ -9,6 +9,9 @@ import {isResourceRef, toReference} from '../utils/references.js'
  * Without an `attribute`, the reference resolves to the main identifier of the resource when the blueprint is deployed:
  * the ID of a project, the name of a dataset, role or permission, or the token of a robot token.
  *
+ * The result is a `$.resources.<name>` string, not the ID or name itself, so it only works in the blueprint. To read the
+ * deployed ID or name of a resource in studio or app code, use `resources` from `@sanity/blueprints/discovery`.
+ *
  * @example
  * ```ts
  * const robot = defineRobotToken({
