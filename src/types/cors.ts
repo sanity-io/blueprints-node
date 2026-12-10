@@ -1,4 +1,5 @@
 import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
+import type {CorsOriginResourceType} from './resource-types.js'
 
 /**
  * Represents a CORS Origin resource.
@@ -6,7 +7,7 @@ import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintReso
  * @category Resource Types
  */
 export interface BlueprintCorsOriginResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.project.cors'
+  type: CorsOriginResourceType
   /**
    * A CORS origin will be defined using the following format: `protocol://hostname[:port]`
    *

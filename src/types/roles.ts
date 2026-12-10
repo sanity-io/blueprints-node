@@ -1,4 +1,5 @@
 import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
+import type {RoleResourceType} from './resource-types.js'
 
 /**
  * A permission definition for a role.
@@ -33,7 +34,7 @@ export type RolePermissionConfig = Omit<RolePermission, 'name'> & {
  * @category Resource Types
  */
 export interface BlueprintRoleResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.access.role'
+  type: RoleResourceType
   title: string
   description?: string
   appliesToUsers: boolean

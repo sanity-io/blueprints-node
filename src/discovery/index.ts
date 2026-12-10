@@ -12,6 +12,14 @@
  * @module
  */
 
+import type {
+  CorsOriginResourceType,
+  DatasetResourceType,
+  ProjectResourceType,
+  RoleResourceType,
+  StudioResourceType,
+} from '../types/resource-types.js'
+
 /**
  * Looks up deployed resources by the name they have in the blueprint.
  *
@@ -40,18 +48,25 @@ interface DiscoveredResource {
   type: string
 }
 
-interface Lookup {
+interface Lookup<Type extends string> {
   /** The resource type in the blueprint */
-  type: string
+  type: Type
   /** Shown in error messages */
   label: string
   /** The deployed ID is prefixed with the project ID, as in `<projectId>:<name>` */
   projectPrefixed: boolean
 }
 
-// No imports, not even types: the resource types pull in Node types through the main entry, which would hide Node-only
-// code from the browser typecheck. The tests build discovery data from the definers, so these can't drift unnoticed.
-const lookups: Record<keyof ResourceDiscovery, Lookup> = {
+// Typed with the names the resource types use, so a renamed type fails to compile here. Import them from
+// `resource-types.ts` only: the resource types themselves load the Node types and would hide Node-only code from the
+// browser typecheck.
+const lookups: {
+  cors: Lookup<CorsOriginResourceType>
+  dataset: Lookup<DatasetResourceType>
+  project: Lookup<ProjectResourceType>
+  role: Lookup<RoleResourceType>
+  studio: Lookup<StudioResourceType>
+} = {
   cors: {type: 'sanity.project.cors', label: 'CORS origin', projectPrefixed: true},
   dataset: {type: 'sanity.project.dataset', label: 'dataset', projectPrefixed: true},
   project: {type: 'sanity.project', label: 'project', projectPrefixed: false},
@@ -87,7 +102,7 @@ function readDiscoveredResources(): DiscoveredResource[] | undefined {
   return value.filter(isDiscoveredResource)
 }
 
-function createLookup({type, label, projectPrefixed}: Lookup): (name: string) => string {
+function createLookup<Type extends string>({type, label, projectPrefixed}: Lookup<Type>): (name: string) => string {
   return (name: string) => {
     if (typeof name !== 'string') {
       throw new TypeError(`Pass the name of the ${label} in the blueprint, as a string`)

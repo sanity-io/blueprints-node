@@ -69,7 +69,7 @@ test/
 - Use `.js` extension for local imports: `from '../index.js'`
 - Use `type` keyword for type-only imports: `import type {Foo} from './foo.js'`
 - Biome auto-organizes imports on save
-- Don't import anything into `src/discovery/`, not even types. It runs in the browser, and importing from the main entry pulls in Node types, so `tsconfig.discovery.json` would no longer catch Node-only code
+- `src/discovery/` runs in the browser. Only import into it from `src/types/resource-types.ts`, and keep that file free of imports. The resource types and the main entry pull in Vite and Node types, so `tsconfig.discovery.json` would no longer catch Node-only code
 
 ### TypeScript
 

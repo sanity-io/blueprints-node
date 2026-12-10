@@ -1,6 +1,7 @@
 import type {WorkspaceSchemaInput} from '@sanity/cli-build/_internal/manifest'
 import type {ConfigEnv, InlineConfig} from 'vite'
 import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
+import type {StudioResourceType} from './resource-types.js'
 
 /**
  * Custom Vite configuration for the Studio so it can be changed and extended.
@@ -65,7 +66,7 @@ export type StudioWorkspace = {
  * @category Resource Types
  */
 export interface BlueprintStudioResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.studio'
+  type: StudioResourceType
 
   /** The relative location of the studio directory. */
   root: string

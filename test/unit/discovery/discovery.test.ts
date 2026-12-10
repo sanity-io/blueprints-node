@@ -4,7 +4,7 @@ import {type BlueprintResource, defineCorsOrigin, defineDataset, defineProject, 
 
 const DISCOVERY_GLOBAL = '__SANITY_RESOURCE_BINDINGS__'
 
-// Discovery data as the deploy fills it in, with the resource type taken from the definer so the lookups can't drift
+// Discovery data as the deploy fills it in, with the type the definer sets
 function discovered(resource: BlueprintResource, id: string) {
   return {id, name: resource.name, type: resource.type}
 }
