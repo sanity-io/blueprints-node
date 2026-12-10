@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  // `@sanity/blueprints/discovery` runs in the browser: check it without Node types so Node-only code fails here
+  "include": ["src/discovery"],
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "lib": ["es2024", "dom"]
+  }
+}

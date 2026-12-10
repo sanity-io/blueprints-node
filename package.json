@@ -26,6 +26,12 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./discovery": {
+      "source": "./src/discovery/index.ts",
+      "types": "./dist/discovery/index.d.ts",
+      "import": "./dist/discovery/index.js",
+      "default": "./dist/discovery/index.js"
+    },
     "./resolve": {
       "source": "./src/resolve/index.ts",
       "types": "./dist/resolve/index.d.ts",
@@ -52,7 +58,7 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:integration": "cd test/integration && npm install && npm run typecheck && npm run test",
     "test:unit": "vitest run --typecheck --reporter=verbose",
-    "typecheck": "tsc --noEmit --project tsconfig.test.json"
+    "typecheck": "tsc --noEmit --project tsconfig.test.json && tsc --noEmit --project tsconfig.discovery.json"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
