@@ -126,7 +126,7 @@ This project generates documentation with TypeDoc. All public exports must have 
 #### Categories
 
 - Give every public export a `@category`. Add a new category to `categoryOrder` in `typedoc.json`.
-- Put `@categoryDescription` in the entry point's module comment: `@packageDocumentation` in `src/index.ts`, `@module` in `src/resolve/index.ts` and `src/discovery/index.ts`. TypeDoc ignores it in any other comment.
+- Put `@categoryDescription` in the entry point's module comment: `@packageDocumentation` in `src/index.ts`, `@module` in `src/resolve/index.ts`. TypeDoc ignores it in any other comment.
 
 #### Release stages and visibility
 

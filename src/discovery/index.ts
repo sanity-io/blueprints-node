@@ -7,8 +7,7 @@
  * This entry point runs in the browser, so it is separate from `@sanity/blueprints`. To point one resource at another
  * inside a blueprint, pass the resource itself to the option, or use `reference()` from `@sanity/blueprints`.
  *
- * @categoryDescription Discovery
- * Look up deployed resources from studio and app code.
+ * Not ready for use yet, and may change without notice.
  * @module
  */
 
@@ -24,7 +23,8 @@ import type {
  * Looks up deployed resources by the name they have in the blueprint.
  *
  * Each lookup throws when the resource is missing, so a typo fails loudly instead of sending an unknown ID to the API.
- * @category Discovery
+ * @alpha
+ * @hidden
  */
 export interface ResourceDiscovery {
   /** Looks up the ID of a CORS origin */
@@ -154,7 +154,8 @@ function createLookup<Type extends string>({type, label, projectPrefixed}: Looku
  *   dataset: resources.dataset('production'),
  * })
  * ```
- * @category Discovery
+ * @alpha
+ * @hidden
  */
 export const resources: ResourceDiscovery = {
   cors: createLookup(lookups.cors),

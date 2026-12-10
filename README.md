@@ -82,24 +82,6 @@ export default defineBlueprint({
 
 Each definer validates its input at call time and returns a typed resource object. See the [reference docs](https://reference.sanity.io/_sanity/blueprints) for full configuration details and additional resource types.
 
-## Looking up deployed resources in studios and apps
-
-Studios and apps that are deployed with a blueprint can look up the IDs and names of its resources with `@sanity/blueprints/discovery`, using the names the resources have in the blueprint:
-
-```ts
-import {resources} from '@sanity/blueprints/discovery'
-import {defineConfig} from 'sanity'
-
-export default defineConfig({
-  projectId: resources.project('my-project'),
-  dataset: resources.dataset('production'),
-})
-```
-
-Each lookup throws if the resource is missing. Lookups are available for `project`, `dataset`, `cors`, `role` and `studio`.
-
-Discovery is for studio and app code. Inside the blueprint, pass the resource itself to the option that needs it, or use `reference()` for options that take any string.
-
 ## Reading a blueprint and its Stack
 
 The Sanity CLI handles this for you. For scripts and tools, `@sanity/blueprints/resolve` reads a local blueprint and its deployed Stack.
