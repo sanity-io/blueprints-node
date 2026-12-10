@@ -1,4 +1,5 @@
 import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
+import type {DatasetResourceType} from './resource-types.js'
 
 /**
  * The ACL mode for a dataset.
@@ -12,7 +13,7 @@ export type AclMode = 'public' | 'private' | 'custom'
  * @category Resource Types
  */
 export interface BlueprintDatasetResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.project.dataset'
+  type: DatasetResourceType
   /** The name of the dataset. Must be unique within a project. */
   datasetName: string
   /** The dataset description */
