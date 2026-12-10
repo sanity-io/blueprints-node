@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.0](https://github.com/sanity-io/blueprints-node/compare/v0.39.0...v0.40.0) (2026-12-10)
+
+
+### Features
+
+* add `@sanity/blueprints/discovery` (alpha) for looking up deployed resources ([#238](https://github.com/sanity-io/blueprints-node/issues/238)) ([10d93dc](https://github.com/sanity-io/blueprints-node/commit/10d93dc48dc89139befd3c432b519cbac6749d4f))
+* make defineFunction the unified entry point for classic functions ([#228](https://github.com/sanity-io/blueprints-node/issues/228)) ([2bc7a35](https://github.com/sanity-io/blueprints-node/commit/2bc7a3543a1d2b3747527d581c27c8688b9009c7))
+
 ## [0.39.0](https://github.com/sanity-io/blueprints-node/compare/v0.38.0...v0.39.0) (2026-12-04)
 
 
