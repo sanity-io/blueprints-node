@@ -81,6 +81,20 @@ describe('defineAgent', () => {
     expect(agentResource.dataset).toStrictEqual('staging')
   })
 
+  test('should turn resources into references for robotToken, project and dataset', () => {
+    const agentResource = agents.defineAgent({
+      name: 'demo-agent',
+      region: 'virginia',
+      model: validModel,
+      robotToken: {type: 'sanity.access.robot', name: 'demo-robot'},
+      project: {type: 'sanity.project', name: 'demo-project'},
+      dataset: {type: 'sanity.project.dataset', name: 'demo-dataset'},
+    })
+    expect(agentResource.robotToken).toStrictEqual('$.resources.demo-robot')
+    expect(agentResource.project).toStrictEqual('$.resources.demo-project')
+    expect(agentResource.dataset).toStrictEqual('$.resources.demo-dataset')
+  })
+
   test('should leave dataset unset when omitted', () => {
     const agentResource = agents.defineAgent({name: 'demo-agent', region: 'virginia', model: validModel})
     expect('dataset' in agentResource).toBe(false)

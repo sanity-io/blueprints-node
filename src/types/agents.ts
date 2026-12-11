@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * The model value carried on a {@link BlueprintAgentResource}.
@@ -66,7 +66,7 @@ export interface BlueprintAgentResource extends BlueprintResource<BlueprintProje
  * @category Resource Types
  * @interface
  */
-export type BlueprintAgentConfig = Omit<BlueprintAgentResource, 'type' | 'src' | 'lifecycle'> & {
+export type BlueprintAgentConfig = Omit<BlueprintAgentResource, 'type' | 'src' | 'lifecycle' | 'robotToken' | 'project' | 'dataset'> & {
   /** How deploys and destroys treat the resource, and which resources it depends on */
   lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
   /**
@@ -74,4 +74,19 @@ export type BlueprintAgentConfig = Omit<BlueprintAgentResource, 'type' | 'src' |
    * @defaultValue `agents/${name}`
    */
   src?: string
+  /**
+   * Robot token for the agent's Sanity tools, usually a reference such as `'$.resources.agent-robot.token'`.
+   * Delivered to the agent's runtime and sandbox as `SANITY_AUTH_TOKEN`.
+   */
+  robotToken?: string | ResourceRef<'sanity.access.robot'>
+  /**
+   * Project the agent's Sanity tools use. Defaults to the stack's project.
+   * Set it on an org-scoped blueprint, or to target another project.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+  /**
+   * Dataset the agent's Sanity tools use.
+   * @defaultValue 'production'
+   */
+  dataset?: string | ResourceRef<'sanity.project.dataset'>
 }
