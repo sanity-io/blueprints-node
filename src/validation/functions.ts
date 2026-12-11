@@ -838,8 +838,8 @@ export function validateFunctionConfig(config: unknown): BlueprintError[] {
     })
   }
 
-  if (queue !== undefined && (typeof queue !== 'object' || queue === null)) {
-    errors.push({type: 'invalid_type', message: '`queue` must be an object'})
+  if (queue !== undefined && queue !== true && (typeof queue !== 'object' || queue === null)) {
+    errors.push({type: 'invalid_type', message: '`queue` must be `true` or an object'})
   }
 
   if (event !== undefined) {

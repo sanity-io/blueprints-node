@@ -71,8 +71,8 @@
   },
   "peerDependencies": {
     "@sanity/cli-build": ">= 6",
-    "vite": ">= 8",
-    "jiti": "^2"
+    "jiti": "^2",
+    "vite": ">= 8"
   },
   "peerDependenciesMeta": {
     "@sanity/cli-build": {

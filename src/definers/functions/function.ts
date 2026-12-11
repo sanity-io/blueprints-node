@@ -17,14 +17,14 @@ import {
   validateFunctionConfig,
   validateMediaLibraryAssetFunction,
   validatePubSubFunction,
+  validateQueueFunction,
   validateScheduledFunction,
   validateSyncTagInvalidateFunction,
 } from '../../index.js'
 import {toSyncTagInvalidateEvent} from '../../utils/function-events.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineBaseFunction} from './base.js'
-import {buildDocumentEvent, buildMediaLibraryEvent, buildScheduledEvent} from './events.js'
-import {defineQueueFunction} from './queue.js'
+import {buildDocumentEvent, buildMediaLibraryEvent, buildQueueEvent, buildQueueFields, buildScheduledEvent} from './events.js'
 
 type QueueEvent = BlueprintFunctionDocumentEvent | BlueprintFunctionMediaLibraryEvent | BlueprintFunctionSyncTagInvalidateEvent
 
@@ -68,7 +68,9 @@ export function defineFunction(
  * Scheduled functions belong to the organization, so they don't take a `project`.
  *
  * `queue` works with direct and event-triggered functions, but not with `schedule` events.
- * `queue.concurrency` can be a number, which is shorthand for `{limit: <number>}`.
+ * Queue field defaults are: `concurrency: {limit: 2, fifo: false}` and `maxAttempts: 3`.
+ * `queue: true` queues invocations with the above defaults. `queue.concurrency` can be a number, which is shorthand for `{limit: <number>}`.
+ * Changing `concurrency.fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
  *
  * Event-triggered functions can't be started through the Invoke API.
  *
@@ -132,6 +134,14 @@ export function defineFunction(
  * ```ts
  * defineFunction({
  *   name: 'sync-inventory',
+ *   queue: true,
+ * })
+ * ```
+ *
+ * @example Queued invocations with options
+ * ```ts
+ * defineFunction({
+ *   name: 'sync-inventory',
  *   queue: {concurrency: 5, debounce: 10},
  * })
  * ```
@@ -168,14 +178,15 @@ export function defineFunction(functionConfig: BlueprintFunctionConfig): Bluepri
   const {sync: _sync, event, queue, ...baseConfig} = functionConfig
 
   if (queue) {
-    const {concurrency, ...queueRest} = queue
-    return defineQueueFunction({
-      ...baseConfig,
-      ...queueRest,
-      ...(concurrency !== undefined && {concurrency: typeof concurrency === 'number' ? {limit: concurrency} : concurrency}),
+    const resource: BlueprintQueueFunctionResource = {
+      ...defineBaseFunction(baseConfig, {skipValidation: true}),
+      type: 'sanity.function.queue',
+      ...buildQueueFields(queue),
       // `schedule` with `queue` is rejected by validation above
-      ...(event && event.type !== 'schedule' && {event}),
-    })
+      ...(event && event.type !== 'schedule' && {event: buildQueueEvent(event)}),
+    }
+    runValidation(resource, () => validateQueueFunction(resource))
+    return resource
   }
 
   if (!event) {

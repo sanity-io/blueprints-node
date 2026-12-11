@@ -56,8 +56,6 @@ interface BlueprintCommonFunctionResource extends BlueprintResource {
 /**
  * Configuration used for Queue function types.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 interface QueueConfig {
   /**
@@ -84,8 +82,6 @@ interface QueueConfig {
  *
  * Changing `fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ConcurrencyConfig {
   /**
@@ -110,8 +106,6 @@ export interface ConcurrencyConfig {
  * Configuration used when throttling Queue function types.
  * Starts at most `limit` messages per `period`; messages over the rate stay queued and are delivered late, not dropped.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ThrottleConfig {
   /**
@@ -137,8 +131,6 @@ export interface ThrottleConfig {
 /**
  * Throttle configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
   /**
@@ -151,8 +143,6 @@ export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
 /**
  * Configuration used when debouncing Queue or Workflow function types.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface DebounceConfig {
   /**
@@ -172,8 +162,6 @@ export interface DebounceConfig {
 /**
  * Debounce configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'maxWindow'> {
   /**
@@ -193,8 +181,6 @@ export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'ma
  * Debounce configuration accepted by a function definer, either as a bare duration
  * used as the window, or as a full config.
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export type DebounceInput = string | number | DebounceConfigInput
 
@@ -252,8 +238,6 @@ export interface BlueprintSyncTagInvalidateFunctionResource extends BlueprintBas
 /**
  * A function resource triggered by sync tag invalidate events
  * @category Functions Types
- * @alpha
- * @hidden
  */
 export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionResource, QueueConfig {
   type: 'sanity.function.queue'
@@ -425,36 +409,7 @@ export type BlueprintSyncTagInvalidateFunctionConfig = Omit<
   }
 
 /**
- * Configuration for defining a queue function.
- * @public
- * @alpha
- * @hidden
- * @category Functions Types
- * @interface
- */
-export type BlueprintQueueFunctionConfig = Omit<
-  BlueprintQueueFunctionResource,
-  'type' | 'src' | 'event' | 'debounce' | 'throttle' | 'project' | 'robotToken' | 'lifecycle'
-> &
-  ProjectFunctionReferenceConfig & {
-    /**
-     * Path to the function source code
-     * @defaultValue `functions/${name}`
-     */
-    src?: string
-
-    /** Optional event configuration that triggers the queue function */
-    event?: BlueprintFunctionContentLakeEventConfig
-
-    /** Optional debounce configuration, as a duration or a full config */
-    debounce?: DebounceInput
-
-    /** Optional throttle configuration */
-    throttle?: ThrottleConfigInput
-  }
-
-/**
- * Configuration for defining an event function.
+ * Configuration for defining a PubSub function.
  * @public
  * @category Functions Types
  * @interface
@@ -581,8 +536,11 @@ export type BlueprintFunctionConfig = BlueprintBaseFunctionConfig &
         sync?: false
         /** What triggers the function. When omitted, the function is invoked directly. */
         event?: BlueprintFunctionEvent
-        /** Run triggered messages through a queue */
-        queue?: BlueprintFunctionQueueConfig
+        /**
+         * Run invocations through a queue. `true` uses the defaults of `concurrency: {limit: 2, fifo: false}` and `maxAttempts: 3`, or pass a config to change them.
+         * Can't be combined with `sync`, or with a `schedule` event.
+         */
+        queue?: true | BlueprintFunctionQueueConfig
       }
   )
 

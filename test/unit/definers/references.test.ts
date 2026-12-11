@@ -8,9 +8,9 @@ import {
   defineDocumentFunction,
   defineDocumentWebhook,
   defineDurableFunction,
+  defineFunction,
   definePermission,
   defineProject,
-  defineQueueFunction,
   defineRobotToken,
   defineRole,
   defineScheduledFunction,
@@ -130,8 +130,9 @@ describe('resources as references', () => {
     const resource = {type: 'dataset', id: '$.resources.production.resourceId'}
     expect(defineDocumentFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({on: ['publish'], resource})
     expect(defineSyncTagInvalidateFunction({name: 'fn', event: {resource: dataset}}).event).toStrictEqual({resource})
-    expect(defineQueueFunction({name: 'fn', event: {type: 'document', resource: dataset}}).event).toStrictEqual({
+    expect(defineFunction({name: 'fn', event: {type: 'document', resource: dataset}, queue: true}).event).toStrictEqual({
       type: 'document',
+      on: ['publish'],
       resource,
     })
     expect(defineDurableFunction({name: 'fn', event: {type: 'sync-tag-invalidate', resource: dataset}}).event).toStrictEqual({
