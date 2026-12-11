@@ -55,8 +55,7 @@ export default defineBlueprint({
       name: 'ci-robot',
       memberships: [
         {
-          resourceType: 'project',
-          resourceId: 'your-project-id',
+          project: 'your-project-id',
           roleNames: ['developer'],
         },
       ],

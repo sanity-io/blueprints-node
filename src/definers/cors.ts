@@ -1,4 +1,5 @@
 import {type BlueprintCorsOriginConfig, type BlueprintCorsOriginResource, validateCorsOrigin} from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -29,13 +30,17 @@ import {runValidation} from '../utils/validation.js'
  * @returns The CORS Origin resource
  */
 export function defineCorsOrigin(parameters: BlueprintCorsOriginConfig): BlueprintCorsOriginResource {
+  const {project, lifecycle, ...rest} = parameters
+
   const corsResource: BlueprintCorsOriginResource = {
-    ...parameters,
+    ...rest,
     allowCredentials: parameters.allowCredentials || false,
     type: 'sanity.project.cors',
   }
+  if (project !== undefined) corsResource.project = toReference(project)
+  if (lifecycle) corsResource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validateCorsOrigin(corsResource))
+  runValidation(corsResource, () => validateCorsOrigin(corsResource))
 
   return corsResource
 }

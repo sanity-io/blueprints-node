@@ -1,11 +1,12 @@
 import {
   type BlueprintCrossStackReferenceConfig,
+  type BlueprintCrossStackReferenceResource,
   type BlueprintDatasetConfig,
   type BlueprintDatasetResource,
-  type BlueprintResource,
   referenceResource,
   validateDataset,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -29,6 +30,16 @@ import {runValidation} from '../utils/validation.js'
  *   lifecycle: {deletionPolicy: 'protect'},
  * })
  * ```
+ *
+ * @example In a project in the blueprint
+ * ```ts
+ * const project = defineProject({name: 'my-project'})
+ *
+ * defineDataset({
+ *   name: 'production',
+ *   project,
+ * })
+ * ```
  * @param parameters The dataset configuration
  * @public
  * @category Definers
@@ -36,18 +47,22 @@ import {runValidation} from '../utils/validation.js'
  * @returns The dataset resource
  */
 export function defineDataset(parameters: BlueprintDatasetConfig): BlueprintDatasetResource {
+  const {project, lifecycle, ...rest} = parameters
+
   // default dataset name and acl mode
   const datasetName = parameters.datasetName || parameters.name
   const aclMode = parameters.aclMode || parameters.visibility || 'public'
 
   const datasetResource: BlueprintDatasetResource = {
-    ...parameters,
+    ...rest,
     datasetName,
     aclMode,
     type: 'sanity.project.dataset',
   }
+  if (project !== undefined) datasetResource.project = toReference(project)
+  if (lifecycle) datasetResource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validateDataset(datasetResource))
+  runValidation(datasetResource, () => validateDataset(datasetResource))
 
   return datasetResource
 }
@@ -68,6 +83,10 @@ export function defineDataset(parameters: BlueprintDatasetConfig): BlueprintData
  * @category Referencers
  * @returns The datset reference
  */
-export function referenceDataset({name, stack, localName}: BlueprintCrossStackReferenceConfig): BlueprintResource {
+export function referenceDataset({
+  name,
+  stack,
+  localName,
+}: BlueprintCrossStackReferenceConfig): BlueprintCrossStackReferenceResource<'sanity.project.dataset'> {
   return referenceResource({name, stack, localName, type: 'sanity.project.dataset'})
 }

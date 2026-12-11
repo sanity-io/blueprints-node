@@ -1,4 +1,5 @@
-import type {BlueprintResource, BlueprintResourceLifecycle} from './resources.js'
+import type {ProjectResourceType} from './resource-types.js'
+import type {BlueprintResource, BlueprintResourceLifecycle, BlueprintResourceLifecycleConfig} from './resources.js'
 
 /**
  * Reporesents a Sanity Project.
@@ -6,7 +7,7 @@ import type {BlueprintResource, BlueprintResourceLifecycle} from './resources.js
  * @category Resource Types
  */
 export interface BlueprintProjectResource extends BlueprintResource<BlueprintResourceLifecycle> {
-  type: 'sanity.project'
+  type: ProjectResourceType
 
   /** The name of the project, defaults to the resource name if not provided */
   displayName?: string
@@ -24,4 +25,7 @@ export interface BlueprintProjectResource extends BlueprintResource<BlueprintRes
  * @category Resource Types
  * @interface
  */
-export type BlueprintProjectConfig = Omit<BlueprintProjectResource, 'type'>
+export type BlueprintProjectConfig = Omit<BlueprintProjectResource, 'type' | 'lifecycle'> & {
+  /** How deploys and destroys treat the resource, and which resources it depends on */
+  lifecycle?: BlueprintResourceLifecycleConfig
+}

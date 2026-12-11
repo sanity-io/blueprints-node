@@ -1,5 +1,5 @@
 import {type Blueprint, type BlueprintModule, type BlueprintsApiConfig, validateBlueprint} from '../index.js'
-import {runValidation} from '../utils/validation.js'
+import {formatErrors} from '../utils/validation.js'
 
 /**
  * Define a Blueprint to manage Sanity resources
@@ -23,6 +23,22 @@ import {runValidation} from '../utils/validation.js'
  *   ],
  * })
  * ```
+ *
+ * @example Resources that reference each other
+ * ```ts
+ * const project = defineProject({name: 'my-project'})
+ * const dataset = defineDataset({name: 'production', project})
+ * const studio = defineStudio({
+ *   name: 'my-studio',
+ *   root: 'studio',
+ *   project,
+ *   lifecycle: {dependsOn: [dataset]},
+ * })
+ *
+ * defineBlueprint({
+ *   resources: [project, dataset, studio],
+ * })
+ * ```
  * @param blueprintConfig The blueprint configuration
  * @public
  * @category Definers
@@ -31,7 +47,8 @@ import {runValidation} from '../utils/validation.js'
 export function defineBlueprint(blueprintConfig: Partial<Blueprint> & Partial<BlueprintsApiConfig>): BlueprintModule {
   const {organizationId, projectId, stackId, blueprintVersion, resources, values, outputs} = blueprintConfig
 
-  runValidation(() => validateBlueprint(blueprintConfig), {throwError: true})
+  const errors = validateBlueprint(blueprintConfig)
+  if (errors.length > 0) throw new Error(formatErrors(errors))
 
   function blueprint(): Blueprint {
     return {

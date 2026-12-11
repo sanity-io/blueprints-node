@@ -1,15 +1,6 @@
-import {
-  type BlueprintMediaLibraryAssetFunctionConfig,
-  type BlueprintMediaLibraryAssetFunctionResource,
-  type BlueprintMediaLibraryFunctionResourceEvent,
-  validateMediaLibraryAssetFunction,
-} from '../../index.js'
-import {runValidation} from '../../utils/validation.js'
-import {BASE_EVENT_KEYS} from './base-event.js'
-import {defineFunction} from './index.js'
+import type {BlueprintMediaLibraryAssetFunctionConfig, BlueprintMediaLibraryAssetFunctionResource} from '../../index.js'
+import {defineFunction} from './function.js'
 
-type MediaLibraryFunctionEventKey = keyof BlueprintMediaLibraryFunctionResourceEvent
-const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resource', ...BASE_EVENT_KEYS.values()])
 /**
  * Defines a function that is triggered by media library events.
  *
@@ -29,11 +20,10 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
  *
  * @example With robot token reference
  * ```ts
- * defineRobotToken({
+ * const robot = defineRobotToken({
  *   name: 'media-robot',
  *   memberships: [{
- *     resourceType: 'project',
- *     resourceId: 'my-project-id',
+ *     project: 'my-project-id',
  *     roleNames: ['editor'],
  *   }],
  * })
@@ -41,7 +31,7 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
  * defineMediaLibraryAssetFunction({
  *   name: 'process-uploads',
  *   src: 'functions/process-uploads-v2',
- *   robotToken: '$.resources.media-robot',
+ *   robotToken: robot,
  *   event: {
  *     on: ['create', 'update'],
  *     resource: {
@@ -65,33 +55,5 @@ const MEDIA_LIBRARY_EVENT_KEYS = new Set<MediaLibraryFunctionEventKey>(['resourc
 export function defineMediaLibraryAssetFunction(
   functionConfig: BlueprintMediaLibraryAssetFunctionConfig,
 ): BlueprintMediaLibraryAssetFunctionResource {
-  const {event} = functionConfig
-
-  const functionResource: BlueprintMediaLibraryAssetFunctionResource = {
-    ...defineFunction(functionConfig, {skipValidation: true}),
-    type: 'sanity.function.media-library.asset',
-    event: buildMediaLibraryFunctionEvent(event),
-  }
-
-  runValidation(() => validateMediaLibraryAssetFunction(functionResource))
-
-  return functionResource
-}
-
-/**
- * Builds a media library function event configuration.
- * Filters out non-event properties and applies defaults.
- * @param event Media library function event configuration
- * @returns Complete media library function event configuration
- */
-function buildMediaLibraryFunctionEvent(event: BlueprintMediaLibraryFunctionResourceEvent): BlueprintMediaLibraryFunctionResourceEvent {
-  const cleanEvent = Object.fromEntries(
-    Object.entries(event).filter(([key]) => MEDIA_LIBRARY_EVENT_KEYS.has(key as MediaLibraryFunctionEventKey)),
-  ) as BlueprintMediaLibraryFunctionResourceEvent
-
-  const fullEvent = {
-    on: cleanEvent.on || ['publish'],
-    ...cleanEvent,
-  }
-  return fullEvent
+  return defineFunction({...functionConfig, event: {...functionConfig.event, type: 'media-library'}})
 }

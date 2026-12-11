@@ -87,4 +87,16 @@ describe('defineDocumentWebhook', () => {
 
     expect(webhookResource.displayName).toStrictEqual('webhook-name')
   })
+
+  test('should not change the configuration it is given', () => {
+    const config: index.BlueprintDocumentWebhookConfig = {
+      name: 'webhook-name',
+      url: 'http://localhost/',
+      on: ['create'],
+      dataset: 'abcdefg',
+      apiVersion: 'vX',
+    }
+    webhooks.defineDocumentWebhook(config)
+    expect(config).not.toHaveProperty('displayName')
+  })
 })

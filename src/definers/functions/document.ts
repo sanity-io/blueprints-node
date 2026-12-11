@@ -1,15 +1,10 @@
-import {
-  type BlueprintDocumentFunctionConfig,
-  type BlueprintDocumentFunctionResource,
-  type BlueprintDocumentFunctionResourceEvent,
-  validateDocumentFunction,
+import type {
+  BlueprintDocumentFunctionConfig,
+  BlueprintDocumentFunctionResource,
+  BlueprintDocumentFunctionResourceEvent,
 } from '../../index.js'
-import {runValidation} from '../../utils/validation.js'
-import {BASE_EVENT_KEYS} from './base-event.js'
-import {defineFunction} from './index.js'
-
-type DocumentFunctionEventKey = keyof BlueprintDocumentFunctionResourceEvent
-const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersions', 'resource', ...BASE_EVENT_KEYS.values()])
+import {DOCUMENT_EVENT_KEYS} from './events.js'
+import {defineFunction} from './function.js'
 
 /**
  * Defines a function that is triggered by document events in Sanity datasets.
@@ -28,11 +23,10 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *
  * @example With robot token reference
  * ```ts
- * defineRobotToken({
+ * const robot = defineRobotToken({
  *   name: 'fn-robot',
  *   memberships: [{
- *     resourceType: 'project',
- *     resourceId: 'my-project-id',
+ *     project: 'my-project-id',
  *     roleNames: ['editor'],
  *   }],
  * })
@@ -42,7 +36,7 @@ const DOCUMENT_EVENT_KEYS = new Set<DocumentFunctionEventKey>(['includeAllVersio
  *   src: 'functions/sync',
  *   memory: 3,
  *   timeout: 300,
- *   robotToken: '$.resources.fn-robot',
+ *   robotToken: robot,
  *   event: {
  *     on: ['create', 'update'],
  *     filter: "_type == 'product'",
@@ -72,10 +66,9 @@ export function defineDocumentFunction(
 export function defineDocumentFunction(
   functionConfig: BlueprintDocumentFunctionConfig & Partial<BlueprintDocumentFunctionResourceEvent>,
 ): BlueprintDocumentFunctionResource {
-  let {name, src, event, timeout, memory, env, robotToken, project, runtime, ...maybeEvent} = functionConfig
+  const {event: eventConfig, ...maybeEvent} = functionConfig
 
-  // event validation and normalization
-  if (event) {
+  if (eventConfig) {
     // `event` was specified, but event keys (aggregated in `maybeEvent`) were also specified at the top level. ambiguous and deprecated usage.
     const duplicateKeys = Array.from(DOCUMENT_EVENT_KEYS).filter((key) => key in maybeEvent)
     if (duplicateKeys.length > 0) {
@@ -83,40 +76,12 @@ export function defineDocumentFunction(
         `\`event\` properties should be specified under the \`event\` key - specifying them at the top level is deprecated. The following keys were specified at the top level: ${duplicateKeys.map((k) => `\`${k}\``).join(', ')}`,
       )
     }
-
-    event = buildDocumentFunctionEvent(event)
   } else {
-    event = buildDocumentFunctionEvent(maybeEvent)
     // deprecated usage of putting event properties at the top level, warn about this.
     console.warn(
       '⚠️ Deprecated usage of `defineDocumentFunction`: prefer to put `event` properties under the `event` key rather than at the top level.',
     )
   }
 
-  const functionResource: BlueprintDocumentFunctionResource = {
-    ...defineFunction(functionConfig, {skipValidation: true}),
-    type: 'sanity.function.document',
-    event,
-  }
-
-  runValidation(() => validateDocumentFunction(functionResource))
-
-  return functionResource
-}
-
-/**
- * Builds a document function event configuration from partial event properties.
- * Filters out non-event properties and applies defaults.
- * @param event Partial document function event configuration
- * @returns Complete document function event configuration
- */
-function buildDocumentFunctionEvent(event: Partial<BlueprintDocumentFunctionResourceEvent>): BlueprintDocumentFunctionResourceEvent {
-  const cleanEvent = Object.fromEntries(
-    Object.entries(event).filter(([key]) => DOCUMENT_EVENT_KEYS.has(key as DocumentFunctionEventKey)),
-  ) as Partial<BlueprintDocumentFunctionResourceEvent>
-
-  return {
-    on: cleanEvent.on || ['publish'],
-    ...cleanEvent,
-  }
+  return defineFunction({...functionConfig, event: {...(eventConfig ?? maybeEvent), type: 'document'}})
 }

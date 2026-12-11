@@ -1,37 +1,44 @@
 import type {BlueprintError} from '../types/errors.js'
 
-const collectedErrors: BlueprintError[] = []
+const errorsByTarget = new WeakMap<object, BlueprintError[]>()
 
 /**
- * Executes the given validator function and throws a formatted error if any are returned and throwError is enabled.
- * Otherwise collects errors for use later during blueprint validation.
- * @param validator A function that returns a list of validation errors.
+ * Runs a validator and records its errors against `target`, which is the object a definer returns.
+ * `defineBlueprint` reports the errors of the resources in its `resources` list, so errors for a resource that never makes
+ * it into a blueprint are not reported, and errors don't carry over from one blueprint to the next.
+ * @param target The object the errors belong to, usually the resource a definer returns
+ * @param validator A function that returns a list of validation errors
  * @internal
  */
-export function runValidation(validator: () => BlueprintError[], options?: {throwError?: boolean}) {
+export function runValidation(target: unknown, validator: () => BlueprintError[]): void {
   const errors = validator()
-  if (options?.throwError && errors.length > 0) {
-    const message = errors.map((err) => err.message).join('\n')
-    throw new Error(message)
-  }
-  collectedErrors.push(...errors)
+  if (errors.length === 0) return
+
+  // there is nothing to attach the errors to, so report them right away
+  if (typeof target !== 'object' || target === null) throw new Error(formatErrors(errors))
+
+  errorsByTarget.set(target, [...(errorsByTarget.get(target) ?? []), ...errors])
 }
 
 /**
- * Gets the current set of errors that were returned during validation when resource definers were invoked.
- * @returns The errors collected during the validation of resources
+ * Gets the validation errors that were recorded against an object when a definer created it.
+ * @param target The object the errors belong to, usually a resource
+ * @returns The recorded errors, or an empty list
  * @internal
  */
-export function getCollectedErrors(): BlueprintError[] {
-  return collectedErrors
+export function getValidationErrors(target: unknown): BlueprintError[] {
+  if (typeof target !== 'object' || target === null) return []
+  return errorsByTarget.get(target) ?? []
 }
 
 /**
- * Resets the list of collected errors back to an empty list.
+ * Formats a list of validation errors as an error message, one error per line.
+ * @param errors The errors to format
+ * @returns The error message
  * @internal
  */
-export function resetCollectedErrors() {
-  collectedErrors.splice(0, collectedErrors.length)
+export function formatErrors(errors: BlueprintError[]): string {
+  return errors.map((err) => err.message).join('\n')
 }
 
 const REFERENCE_PREFIXES = ['$.resources.', '$.values.', '$.parameters.', '$.params.']

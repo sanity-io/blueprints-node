@@ -1,7 +1,7 @@
 import {env as processEnv} from 'node:process'
 import {byName} from './by-name.js'
 import {readBlueprint} from './load.js'
-import type {DeployedStack, LiveResource, ReadStackOptions, StackInfo} from './types.js'
+import type {BlueprintInfo, DeployedStack, LiveResource, ReadDeployedStackOptions, ReadStackOptions, StackInfo} from './types.js'
 
 /**
  * The Blueprints API version {@link readStack} uses when none is configured
@@ -27,7 +27,8 @@ const API_URLS: Record<string, string> = {
  * values['production-dataset']?.['name'] // the deployed dataset's name
  * resourcesByName['my-function']?.externalId
  * ```
- * @throws When {@link readBlueprint} throws, the Stack id or scope is unknown, or the API responds with an error
+ * @throws When {@link readBlueprint} throws, or the Stack id or scope is unknown
+ * @throws {@link StackReadError} when the API responds with an error status
  * @category Resolve
  */
 export async function readStack(options: ReadStackOptions): Promise<StackInfo> {
@@ -42,26 +43,27 @@ export async function readStack(options: ReadStackOptions): Promise<StackInfo> {
     )
   }
 
-  const env = options.env === undefined ? processEnv : options.env
-  const apiUrl = (options.apiUrl ?? apiUrlFromEnv(env)).replace(/\/$/, '')
-  const apiVersion = options.apiVersion ?? env?.SANITY_BLUEPRINTS_API_VERSION ?? DEFAULT_BLUEPRINTS_API_VERSION
-  const fetchFn = options.fetch ?? globalThis.fetch
+  const stack = await readDeployedStack({...options, stackId, scopeType, scopeId})
+  return mergeDeployedStack(blueprint, stack)
+}
 
-  const response = await fetchFn(`${apiUrl}/${apiVersion}/blueprints/stacks/${stackId}`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${options.token}`,
-      'X-Sanity-Scope-Type': scopeType,
-      'X-Sanity-Scope-Id': scopeId,
-      'User-Agent': '@sanity/blueprints',
-    },
-  })
-  if (!response.ok) {
-    throw new Error(`Failed to read Stack ${stackId}: ${response.status} ${await errorMessage(response)}`)
-  }
-
-  const stack: DeployedStack = await response.json()
+/**
+ * Lay a deployed Stack over a blueprint read with {@link readBlueprint}
+ *
+ * Adds each deployed resource's `externalId` and `live` values to the declared resource with the same type and name.
+ * {@link readStack} returns the same result.
+ *
+ * @example
+ * ```ts
+ * const blueprint = await readBlueprint()
+ * const stack = await myClient.request({url: `/blueprints/stacks/${blueprint.stackId}`})
+ * const {values} = mergeDeployedStack(blueprint, stack)
+ * ```
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export function mergeDeployedStack(blueprint: BlueprintInfo, stack: DeployedStack): StackInfo {
   const deployed = new Map(stack.resources.map((resource) => [`${resource.type}:${resource.name}`, resource]))
 
   const resources: LiveResource[] = blueprint.resources.map((resource) => {
@@ -82,6 +84,67 @@ export async function readStack(options: ReadStackOptions): Promise<StackInfo> {
   return {...blueprint, stack, resources, resourcesByName: byName(resources), values}
 }
 
+/**
+ * Thrown when the Blueprints API answers a Stack read with an error status
+ *
+ * A network failure rejects with the error from `fetch` instead.
+ * @category Resolve
+ */
+export class StackReadError extends Error {
+  override name = 'StackReadError'
+  /** The Stack id that was read */
+  stackId: string
+  /** The HTTP status of the response */
+  status: number
+  /** The `errorCode` in the response body, when it has one */
+  errorCode?: string
+
+  constructor(stackId: string, status: number, message: string, errorCode?: string) {
+    super(`Failed to read Stack ${stackId}: ${status} ${message}`)
+    this.stackId = stackId
+    this.status = status
+    if (errorCode) this.errorCode = errorCode
+  }
+}
+
+/**
+ * Read a deployed Stack by its ids, without a local blueprint
+ *
+ * @example
+ * ```ts
+ * const stack = await readDeployedStack({stackId: 'ST-abc123', scopeType: 'project', scopeId: 'p1', token})
+ * stack.resources // the deployed resources
+ * ```
+ * @throws {@link StackReadError} when the API responds with an error status
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export async function readDeployedStack(options: ReadDeployedStackOptions): Promise<DeployedStack> {
+  const {stackId, scopeType, scopeId} = options
+  const env = options.env === undefined ? processEnv : options.env
+  const apiUrl = (options.apiUrl ?? apiUrlFromEnv(env)).replace(/\/$/, '')
+  const apiVersion = options.apiVersion ?? env?.SANITY_BLUEPRINTS_API_VERSION ?? DEFAULT_BLUEPRINTS_API_VERSION
+  const fetchFn = options.fetch ?? globalThis.fetch
+
+  const response = await fetchFn(`${apiUrl}/${apiVersion}/blueprints/stacks/${stackId}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${options.token}`,
+      'X-Sanity-Scope-Type': scopeType,
+      'X-Sanity-Scope-Id': scopeId,
+      'User-Agent': '@sanity/blueprints',
+    },
+  })
+  if (!response.ok) {
+    const {message, errorCode} = await errorBody(response)
+    throw new StackReadError(stackId, response.status, message, errorCode)
+  }
+
+  return response.json()
+}
+
 function apiUrlFromEnv(env: NodeJS.ProcessEnv | null): string {
   const sanityEnv = env?.SANITY_INTERNAL_ENV?.toLowerCase()
   if (!sanityEnv) return API_URLS.production
@@ -89,12 +152,14 @@ function apiUrlFromEnv(env: NodeJS.ProcessEnv | null): string {
   return API_URLS[sanityEnv] ?? sanityEnv
 }
 
-async function errorMessage(response: Response): Promise<string> {
+async function errorBody(response: Response): Promise<{message: string; errorCode?: string}> {
   try {
-    const body: {message?: unknown} = await response.json()
-    if (typeof body.message === 'string') return body.message
+    const body: {message?: unknown; errorCode?: unknown} = await response.json()
+    const errorCode = typeof body.errorCode === 'string' ? body.errorCode : undefined
+    const message = typeof body.message === 'string' ? body.message : response.statusText
+    return errorCode ? {message, errorCode} : {message}
   } catch {
     // the body was not JSON
   }
-  return response.statusText
+  return {message: response.statusText}
 }

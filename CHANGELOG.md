@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.40.0](https://github.com/sanity-io/blueprints-node/compare/v0.39.0...v0.40.0) (2026-12-10)
+
+
+### Features
+
+* add `@sanity/blueprints/discovery` (alpha) for looking up deployed resources ([#238](https://github.com/sanity-io/blueprints-node/issues/238)) ([10d93dc](https://github.com/sanity-io/blueprints-node/commit/10d93dc48dc89139befd3c432b519cbac6749d4f))
+* make defineFunction the unified entry point for classic functions ([#228](https://github.com/sanity-io/blueprints-node/issues/228)) ([2bc7a35](https://github.com/sanity-io/blueprints-node/commit/2bc7a3543a1d2b3747527d581c27c8688b9009c7))
+
+## [0.39.0](https://github.com/sanity-io/blueprints-node/compare/v0.38.0...v0.39.0) (2026-12-04)
+
+
+### Features
+
+* add defineDashboard ([#213](https://github.com/sanity-io/blueprints-node/issues/213)) ([217de89](https://github.com/sanity-io/blueprints-node/commit/217de894caea08bc8c77be76e2f28975509660cc))
+
+
+### Bug Fixes
+
+* hide defineDashboard and repair its validation ([#234](https://github.com/sanity-io/blueprints-node/issues/234)) ([24ccf8b](https://github.com/sanity-io/blueprints-node/commit/24ccf8bd201431d8ccf5bd8a9dd9206c595c9080))
+
+## [0.38.0](https://github.com/sanity-io/blueprints-node/compare/v0.37.0...v0.38.0) (2026-12-03)
+
+
+### Features
+
+* let Context MCP endpoint dataset sources take a dataset resource ([#230](https://github.com/sanity-io/blueprints-node/issues/230)) ([f666f23](https://github.com/sanity-io/blueprints-node/commit/f666f2334860e54f5f12a59bfa715308a2e49e16))
+* **resolve:** add readDeployedStack and mergeDeployedStack ([#231](https://github.com/sanity-io/blueprints-node/issues/231)) ([d449c62](https://github.com/sanity-io/blueprints-node/commit/d449c62688b8aac6174ea9c222a336c142ba6cb2))
+
+## [0.37.0](https://github.com/sanity-io/blueprints-node/compare/v0.36.0...v0.37.0) (2026-12-03)
+
+
+### Features
+
+* accept resources where options reference other resources ([#223](https://github.com/sanity-io/blueprints-node/issues/223)) ([455d7b8](https://github.com/sanity-io/blueprints-node/commit/455d7b839e2e3960a871790482d02c19c52d7338))
+
+## [0.36.0](https://github.com/sanity-io/blueprints-node/compare/v0.35.0...v0.36.0) (2026-12-03)
+
+
+### Features
+
+* add `project` to roles and robot tokens ([#222](https://github.com/sanity-io/blueprints-node/issues/222)) ([b90a2c8](https://github.com/sanity-io/blueprints-node/commit/b90a2c8e0df07b05f08956b2d2889ec0e4e9b0c8))
+* add referenceDataset helper function ([#209](https://github.com/sanity-io/blueprints-node/issues/209)) ([48229b9](https://github.com/sanity-io/blueprints-node/commit/48229b98118ce1b7c337563e4a2ceaf99d2648ca))
+* reject duplicate names and references to missing resources ([#221](https://github.com/sanity-io/blueprints-node/issues/221)) ([139b8ab](https://github.com/sanity-io/blueprints-node/commit/139b8ab56ee5655968e926e1d50046fb445cc535))
+
+
+### Bug Fixes
+
+* **ci:** publish to npm with trusted publishing ([#215](https://github.com/sanity-io/blueprints-node/issues/215)) ([60d5e0d](https://github.com/sanity-io/blueprints-node/commit/60d5e0d06f51595dbf95c1d2518bd3ddb99b684e))
+* keep validation errors with the resource they belong to ([#218](https://github.com/sanity-io/blueprints-node/issues/218)) ([735b3fc](https://github.com/sanity-io/blueprints-node/commit/735b3fcdd588614ada028ed1bbc2fd8fe205fdb7))
+* leave build output out of the studio, app and Media Library config types ([#217](https://github.com/sanity-io/blueprints-node/issues/217)) ([5e7bb58](https://github.com/sanity-io/blueprints-node/commit/5e7bb58834345351ec3c2e39e06aa39389bdb18c))
+* stop `defineDocumentWebhook` from changing the object it's given ([#219](https://github.com/sanity-io/blueprints-node/issues/219)) ([14ef308](https://github.com/sanity-io/blueprints-node/commit/14ef3084fc68ad2eafefb21eb9fcf3adef1d2b28))
+
 ## [0.35.0](https://github.com/sanity-io/blueprints-node/compare/v0.34.1...v0.35.0) (2026-11-25)
 
 

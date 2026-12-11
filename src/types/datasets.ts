@@ -1,4 +1,5 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
+import type {DatasetResourceType} from './resource-types.js'
 
 /**
  * The ACL mode for a dataset.
@@ -12,7 +13,7 @@ export type AclMode = 'public' | 'private' | 'custom'
  * @category Resource Types
  */
 export interface BlueprintDatasetResource extends BlueprintResource<BlueprintProjectResourceLifecycle> {
-  type: 'sanity.project.dataset'
+  type: DatasetResourceType
   /** The name of the dataset. Must be unique within a project. */
   datasetName: string
   /** The dataset description */
@@ -36,7 +37,7 @@ export interface BlueprintDatasetResource extends BlueprintResource<BlueprintPro
  * @category Resource Types
  * @interface
  */
-export type BlueprintDatasetConfig = Omit<BlueprintDatasetResource, 'type' | 'datasetName' | 'aclMode'> & {
+export type BlueprintDatasetConfig = Omit<BlueprintDatasetResource, 'type' | 'datasetName' | 'aclMode' | 'project' | 'lifecycle'> & {
   /**
    * The name of the dataset. Must be unique within a project.
    * @defaultValue The `name` of the resource
@@ -49,4 +50,13 @@ export type BlueprintDatasetConfig = Omit<BlueprintDatasetResource, 'type' | 'da
   aclMode?: AclMode
   /** The visibility to set for the dataset. Defaults to public. */
   visibility?: AclMode
+  /**
+   * The project that contains the dataset: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
 }

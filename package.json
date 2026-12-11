@@ -1,6 +1,6 @@
 {
   "name": "@sanity/blueprints",
-  "version": "0.35.0",
+  "version": "0.40.0",
   "description": "Helper methods and type definitions for Sanity Blueprints",
   "keywords": [
     "sanity",
@@ -25,6 +25,12 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./discovery": {
+      "source": "./src/discovery/index.ts",
+      "types": "./dist/discovery/index.d.ts",
+      "import": "./dist/discovery/index.js",
+      "default": "./dist/discovery/index.js"
     },
     "./resolve": {
       "source": "./src/resolve/index.ts",
@@ -52,21 +58,21 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:integration": "cd test/integration && npm install && npm run typecheck && npm run test",
     "test:unit": "vitest run --typecheck --reporter=verbose",
-    "typecheck": "tsc --noEmit --project tsconfig.test.json"
+    "typecheck": "tsc --noEmit --project tsconfig.test.json && tsc --noEmit --project tsconfig.discovery.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
-    "@sanity/cli-build": "^7.1.1",
+    "@biomejs/biome": "2.6.10",
+    "@sanity/cli-build": "^7.7.2",
     "@types/node": "^22",
-    "@vitest/coverage-v8": "^5.1.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "typescript": "^7.0.2",
-    "vite": "^8.3.6",
-    "vitest": "^5.1.0"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@sanity/cli-build": ">= 6",
-    "vite": ">= 8",
-    "jiti": "^2"
+    "jiti": "^2",
+    "vite": ">= 8"
   },
   "peerDependenciesMeta": {
     "@sanity/cli-build": {
@@ -89,6 +95,6 @@
     "fsevents@2.3.3": true
   },
   "dependencies": {
-    "parse-duration": "^2.1.9"
+    "parse-duration": "^2.1.11"
   }
 }

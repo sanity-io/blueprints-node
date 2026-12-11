@@ -1,4 +1,5 @@
 import {type BlueprintMediaLibraryConfigConfig, type BlueprintMediaLibraryConfigResource, validateMediaLibraryConfig} from '../index.js'
+import {toLifecycle} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -28,13 +29,16 @@ import {runValidation} from '../utils/validation.js'
  * @returns The Media Library configuration resource
  */
 export function defineMediaLibraryConfig(config: BlueprintMediaLibraryConfigConfig): BlueprintMediaLibraryConfigResource {
-  const resource = {
-    ...config,
+  const {lifecycle, ...rest} = config
+
+  const resource: BlueprintMediaLibraryConfigResource = {
+    ...rest,
     type: 'sanity.installation.config',
     appType: 'media-library',
-  } satisfies BlueprintMediaLibraryConfigResource
+  }
+  if (lifecycle) resource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validateMediaLibraryConfig(resource))
+  runValidation(resource, () => validateMediaLibraryConfig(resource))
 
   return resource
 }

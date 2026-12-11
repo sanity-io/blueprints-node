@@ -1,5 +1,6 @@
 import {validateStudio} from '../index.js'
 import type {BlueprintStudioConfig, BlueprintStudioResource} from '../types/studios.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -31,15 +32,19 @@ export function defineStudio(config: BlueprintStudioConfig): BlueprintStudioReso
     autoUpdates.version = config.autoUpdates.version
   }
 
+  const {project, lifecycle, ...rest} = config
+
   const studioResource: BlueprintStudioResource = {
-    ...config,
+    ...rest,
     slug: config.slug || config.name,
     title: config.title || config.name,
     autoUpdates,
     type: 'sanity.studio',
   }
+  if (project !== undefined) studioResource.project = toReference(project)
+  if (lifecycle) studioResource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validateStudio(studioResource))
+  runValidation(studioResource, () => validateStudio(studioResource))
 
   return studioResource
 }

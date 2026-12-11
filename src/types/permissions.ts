@@ -1,4 +1,4 @@
-import type {BlueprintProjectResourceLifecycle, BlueprintResource} from '../index.js'
+import type {BlueprintProjectResourceLifecycle, BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../index.js'
 
 /**
  * The type of a custom permission.
@@ -56,7 +56,17 @@ export interface BlueprintPermissionResource extends BlueprintResource<Blueprint
  * @category Resource Types
  * @interface
  */
-export type BlueprintPermissionConfig = Omit<BlueprintPermissionResource, 'type'>
+export type BlueprintPermissionConfig = Omit<BlueprintPermissionResource, 'type' | 'project' | 'lifecycle'> & {
+  /**
+   * The project that contains the permission: a project resource from {@link defineProject} or {@link referenceProject}, or a
+   * project ID.
+   *
+   * The `project` attribute must be defined if your blueprint is scoped to an organization and the stack has no default project.
+   */
+  project?: string | ResourceRef<'sanity.project'>
+  /** How deploys and destroys treat the resource, and which resources it depends on */
+  lifecycle?: BlueprintResourceLifecycleConfig<BlueprintProjectResourceLifecycle>
+}
 
 /**
  * Configuration for a content resource: a custom permission of type `sanity.document.filter.mode`, as the Manage UI makes it.

@@ -76,10 +76,6 @@ describe('defineDurableFunction', () => {
     // })
     //
     // describe('debounce validation', () => {
-    //   beforeEach(() => {
-    //     resetCollectedErrors()
-    //   })
-    //
     //   test('should not report an error for a valid debounce config', () => {
     //     expect(() =>
     //       defineBlueprintForResource(defineDurableFunction({name: 'test', debounce: {window: 30, maxWindow: 300, key: 'event.data._id'}})),

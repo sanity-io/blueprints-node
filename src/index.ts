@@ -8,7 +8,7 @@
  * These functions define the views and web workers of an application. Pass them to `defineApplication`.
  *
  * @categoryDescription Referencers
- * These functions are used to reference resources in another Blueprint.
+ * These functions are used to reference resources in another Blueprint, or to reference a resource from an option that takes any string.
  *
  * @categoryDescription Resource Types
  * These types are used to define the shape of resources in a Blueprint.
@@ -29,18 +29,19 @@ export * from './definers/applications.js'
 export * from './definers/blueprints.js'
 export * from './definers/context.js'
 export * from './definers/cors.js'
+export * from './definers/dashboard-config.js'
 export * from './definers/datasets.js'
 export * from './definers/functions/document.js'
 export * from './definers/functions/durable.js'
-export * from './definers/functions/index.js'
+export * from './definers/functions/function.js'
 export * from './definers/functions/media-library.js'
 export * from './definers/functions/pubsub.js'
-export * from './definers/functions/queue.js'
 export * from './definers/functions/scheduled.js'
 export * from './definers/functions/sync-tag-invalidate.js'
 export * from './definers/installation-config.js'
 export * from './definers/permissions.js'
 export * from './definers/projects.js'
+export * from './definers/reference.js'
 export * from './definers/resources.js'
 export * from './definers/robots.js'
 export * from './definers/robotTokens.js'
@@ -54,6 +55,7 @@ export * from './types/applications.js'
 export * from './types/blueprints.js'
 export * from './types/context.js'
 export * from './types/cors.js'
+export * from './types/dashboard-config.js'
 export * from './types/datasets.js'
 export * from './types/errors.js'
 export * from './types/functions/index.js'
@@ -73,6 +75,7 @@ export * from './validation/applications.js'
 export * from './validation/blueprints.js'
 export * from './validation/context.js'
 export * from './validation/cors.js'
+export * from './validation/dashboard-config.js'
 export * from './validation/datasets.js'
 export * from './validation/functions.js'
 export * from './validation/installation-config.js'

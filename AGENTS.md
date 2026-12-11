@@ -69,6 +69,7 @@ test/
 - Use `.js` extension for local imports: `from '../index.js'`
 - Use `type` keyword for type-only imports: `import type {Foo} from './foo.js'`
 - Biome auto-organizes imports on save
+- `src/discovery/` runs in the browser. Only import into it from `src/types/resource-types.ts`, and keep that file free of imports. The resource types and the main entry pull in Vite and Node types, so `tsconfig.discovery.json` would no longer catch Node-only code
 
 ### TypeScript
 
@@ -111,7 +112,7 @@ Use `defineX` pattern. Always validate:
 ```typescript
 export function defineX(config: XConfig): XResource {
   const resource: XResource = {...config, type: 'sanity.project.x'}
-  runValidation(() => validateX(resource))
+  runValidation(resource, () => validateX(resource))
   return resource
 }
 ```
@@ -217,8 +218,8 @@ Rules:
 ### Error Handling
 
 - Validation functions return error arrays, never throw
-- Definers call `runValidation()`, which collects errors instead of throwing
-- `defineBlueprint` validates the blueprint and throws one Error with all collected errors (`runValidation(..., {throwError: true})`)
+- Definers call `runValidation(resource, () => validateX(resource))` on the object they return. It records the errors against that object instead of throwing.
+- Don't keep validation state at module level. `defineBlueprint` reports the recorded errors for the resources it is given, prefixed with the resource name, and throws them as one Error.
 
 ## Tests
 

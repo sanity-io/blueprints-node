@@ -5,6 +5,7 @@ import {
   validateContentResource,
   validatePermission,
 } from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -23,7 +24,7 @@ import {runValidation} from '../utils/validation.js'
  *
  * @example Grant the permission with a role
  * ```ts
- * definePermission({
+ * const articlesOnly = definePermission({
  *   name: 'articles-only',
  *   title: 'Articles only',
  *   description: 'Access to article documents',
@@ -38,8 +39,8 @@ import {runValidation} from '../utils/validation.js'
  *   appliesToRobots: false,
  *   permissions: [
  *     {name: 'sanity-project', action: 'read'},
- *     {name: '$.resources.articles-only', action: 'read'},
- *     {name: '$.resources.articles-only', action: 'update'},
+ *     {name: articlesOnly, action: 'read'},
+ *     {name: articlesOnly, action: 'update'},
  *   ],
  * })
  * ```
@@ -51,12 +52,16 @@ import {runValidation} from '../utils/validation.js'
  * @returns The permission resource
  */
 export function definePermission(parameters: BlueprintPermissionConfig): BlueprintPermissionResource {
+  const {project, lifecycle, ...rest} = parameters
+
   const permissionResource: BlueprintPermissionResource = {
-    ...parameters,
+    ...rest,
     type: 'sanity.access.permission',
   }
+  if (project !== undefined) permissionResource.project = toReference(project)
+  if (lifecycle) permissionResource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validatePermission(permissionResource))
+  runValidation(permissionResource, () => validatePermission(permissionResource))
 
   return permissionResource
 }
@@ -95,13 +100,15 @@ export function definePermission(parameters: BlueprintPermissionConfig): Bluepri
 export function defineContentResource(parameters: BlueprintContentResourceConfig): BlueprintPermissionResource {
   const {documentTypes, filter, ...permission} = parameters
 
-  runValidation(() => validateContentResource(parameters))
-
-  return definePermission({
+  const permissionResource = definePermission({
     ...permission,
     permissionType: 'sanity.document.filter.mode',
     config: {filter: contentResourceFilter(documentTypes, filter)},
   })
+
+  runValidation(permissionResource, () => validateContentResource(parameters))
+
+  return permissionResource
 }
 
 function contentResourceFilter(documentTypes: unknown, filter?: string): string {

@@ -1,4 +1,5 @@
 import {type BlueprintDocumentWebhookConfig, type BlueprintDocumentWebhookResource, validateDocumentWebhook} from '../index.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -33,6 +34,19 @@ import {runValidation} from '../utils/validation.js'
  *   status: 'enabled',
  * })
  * ```
+ *
+ * @example For a dataset in the blueprint
+ * ```ts
+ * const dataset = defineDataset({name: 'production'})
+ *
+ * defineDocumentWebhook({
+ *   name: 'my-webhook',
+ *   on: ['create'],
+ *   url: 'https://example.com/webhook',
+ *   dataset,
+ *   apiVersion: 'v2026-01-01',
+ * })
+ * ```
  * @param parameters The webhook configuration
  * @public
  * @category Definers
@@ -40,17 +54,19 @@ import {runValidation} from '../utils/validation.js'
  * @returns The webhook resource
  */
 export function defineDocumentWebhook(parameters: BlueprintDocumentWebhookConfig): BlueprintDocumentWebhookResource {
-  // default the display name
-  if (!parameters.displayName) {
-    parameters.displayName = parameters.name.substring(0, 100)
-  }
+  const {project, dataset, lifecycle, ...rest} = parameters
 
   const webhookResource: BlueprintDocumentWebhookResource = {
-    ...parameters,
+    ...rest,
+    // default the display name
+    displayName: parameters.displayName || parameters.name.substring(0, 100),
+    dataset: toReference(dataset),
     type: 'sanity.project.webhook',
   }
+  if (project !== undefined) webhookResource.project = toReference(project)
+  if (lifecycle) webhookResource.lifecycle = toLifecycle(lifecycle)
 
-  runValidation(() => validateDocumentWebhook(webhookResource))
+  runValidation(webhookResource, () => validateDocumentWebhook(webhookResource))
 
   return webhookResource
 }

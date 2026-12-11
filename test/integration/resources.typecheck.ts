@@ -11,6 +11,8 @@ import {
   type BlueprintContextMcpEndpointResource,
   type BlueprintCorsOriginConfig,
   type BlueprintCorsOriginResource,
+  type BlueprintDashboardConfigConfig,
+  type BlueprintDashboardConfigResource,
   type BlueprintDatasetConfig,
   type BlueprintDatasetResource,
   type BlueprintDocumentFunctionResource,
@@ -18,6 +20,7 @@ import {
   type BlueprintDocumentWebhookConfig,
   type BlueprintDocumentWebhookResource,
   type BlueprintDurableFunctionResource,
+  type BlueprintFunctionQueueConfig,
   type BlueprintFunctionResourceContentLakeEvent,
   type BlueprintMediaLibraryAssetFunctionResource,
   type BlueprintMediaLibraryConfigConfig,
@@ -40,22 +43,24 @@ import {
   type BlueprintStudioResource,
   type BlueprintSyncTagInvalidateFunctionResource,
   type BlueprintSyncTagInvalidateFunctionResourceEvent,
+  type ConcurrencyConfig,
   defineApplication,
   defineAssetSourceView,
   defineContentResource,
   defineContextKnowledgeBase,
   defineContextMcpEndpoint,
   defineCorsOrigin,
+  defineDashboard,
   defineDataset,
   defineDocumentFunction,
   defineDocumentWebhook,
+  defineFunction,
   defineMediaLibraryAssetFunction,
   defineMediaLibraryConfig,
   definePanelView,
   definePermission,
   defineProjectRole,
   definePubSubFunction,
-  defineQueueFunction,
   defineRole,
   defineScheduledFunction,
   defineSyncTagInvalidateFunction,
@@ -69,6 +74,7 @@ import {
   validateContextKnowledgeBase,
   validateContextMcpEndpoint,
   validateCorsOrigin,
+  validateDashboardConfig,
   validateDataset,
   validateDocumentFunction,
   validateDocumentWebhook,
@@ -141,7 +147,7 @@ const _durableFunction: BlueprintDurableFunctionResource = {
   src: 'functions/my-durable',
   event: _durableDocumentEvent,
   // TODO: eventually support queue properties once backend supports it
-  // concurrency: 5,
+  // concurrency: {limit: 5},
   // debounce: {window: 10},
 }
 
@@ -179,26 +185,41 @@ const syncTagInvalidateFunction: BlueprintSyncTagInvalidateFunctionResource = de
   event: fullyQualifiedSyncTagInvalidateFunctionResourceEvent,
 })
 
-const queueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
+const queueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'stuff',
+  queue: true,
 })
 
+const orderedConcurrency: ConcurrencyConfig = {limit: 5, fifo: true, key: 'event.data.documentId'}
+const orderedQueueFunction: BlueprintQueueFunctionResource = defineFunction({
+  name: 'ordered-stuff',
+  queue: {concurrency: orderedConcurrency},
+})
+const _concurrencyLimit: number | undefined = orderedQueueFunction.concurrency?.limit
+
+// a number is shorthand for `{limit: <number>}`
+const _numericConcurrency: BlueprintFunctionQueueConfig = {concurrency: 5}
+
+const _topLevelFifo: BlueprintFunctionQueueConfig = {
+  // @ts-expect-error -- `fifo` lives on `concurrency`
+  fifo: true,
+}
+
 // a definer accepts durations for `debounce` and returns a resource holding the parsed config
-const debouncedQueueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
+const debouncedQueueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'debounced-stuff',
-  debounce: {window: '30s', maxWindow: '1 hour', key: 'event.data._id'},
+  queue: {debounce: {window: '30s', maxWindow: '1 hour', key: 'event.data._id'}},
 })
 const _debounceWindowIsSeconds: number | undefined = debouncedQueueFunction.debounce?.window
 
-const _bareDebounceQueueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
+const _bareDebounceQueueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'bare-debounced-stuff',
-  debounce: '69s',
+  queue: {debounce: '69s'},
 })
 
-const throttledQueueFunction: BlueprintQueueFunctionResource = defineQueueFunction({
+const throttledQueueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'throttled-stuff',
-  maxAttempts: 3,
-  throttle: {limit: 100, period: '1 minute', burst: 10, key: 'event.data.tenantId'},
+  queue: {maxAttempts: 3, throttle: {limit: 100, period: '1 minute', burst: 10, key: 'event.data.tenantId'}},
 })
 const _throttlePeriodIsSeconds: number | undefined = throttledQueueFunction.throttle?.period
 const _maxAttempts: number | undefined = throttledQueueFunction.maxAttempts
@@ -263,6 +284,9 @@ const mediaLibraryConfigConfig: BlueprintMediaLibraryConfigConfig = {
   fields: [{name: 'brand', title: 'Brand', src: './src/fields/brand.tsx'}],
 }
 const mediaLibraryConfigResource: BlueprintMediaLibraryConfigResource = defineMediaLibraryConfig(mediaLibraryConfigConfig)
+
+const dashboardConfigConfig: BlueprintDashboardConfigConfig = {src: './src/dashboard.ts'}
+const dashboardConfigResource: BlueprintDashboardConfigResource = defineDashboard(dashboardConfigConfig)
 
 const permissionConfig: BlueprintPermissionConfig = {
   name: 'test-permission',
@@ -399,6 +423,7 @@ const blueprint: Blueprint = {
     documentWebhookResource,
     mediaLibraryAssetFunctionResource,
     mediaLibraryConfigResource,
+    dashboardConfigResource,
     permissionResource,
     contentResource,
     projectRoleResource,
@@ -416,6 +441,7 @@ blueprintModule.stackId = 'stackId'
 validateBlueprint(blueprintModule)
 validateApplication(applicationResource)
 validateMediaLibraryConfig(mediaLibraryConfigResource)
+validateDashboardConfig(dashboardConfigResource)
 validateContextKnowledgeBase(contextKnowledgeBaseResource)
 validateContextMcpEndpoint(contextMcpEndpointResource)
 validateCorsOrigin(corsOriginResource)

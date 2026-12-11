@@ -16,7 +16,6 @@ import {
   definePermission,
   defineProjectRole,
   definePubSubFunction,
-  defineQueueFunction,
   defineResource,
   defineRole,
   defineScheduledFunction,
@@ -43,6 +42,7 @@ import {
   validateRole,
   validateSyncTagInvalidateFunction,
 } from '@sanity/blueprints'
+import {resources} from '@sanity/blueprints/discovery'
 import {readBlueprint, readStack} from '@sanity/blueprints/resolve'
 import {describe, expect, it} from 'vitest'
 
@@ -121,10 +121,6 @@ describe('package imports', () => {
 
   it('should import defineSyncTagInvalidateFunction', () => {
     expect(defineSyncTagInvalidateFunction).toBeInstanceOf(Function)
-  })
-
-  it('should import defineQueueFunction', () => {
-    expect(defineQueueFunction).toBeInstanceOf(Function)
   })
 
   it('should import definePubSubFunction', () => {
@@ -221,6 +217,12 @@ describe('package imports', () => {
 
   it('should import validateRole', () => {
     expect(validateRole).toBeInstanceOf(Function)
+  })
+
+  it('should import the @sanity/blueprints/discovery entry point', () => {
+    for (const lookup of [resources.project, resources.dataset, resources.cors, resources.role, resources.studio]) {
+      expect(lookup).toBeInstanceOf(Function)
+    }
   })
 
   it('should import the @sanity/blueprints/resolve entry point', () => {

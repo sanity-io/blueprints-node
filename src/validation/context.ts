@@ -113,11 +113,11 @@ export function validateContextMcpEndpoint(resource: unknown): BlueprintError[] 
     }
     if (source.type === 'dataset') {
       datasets++
-      // The provider checks the format before references resolve, and no resource exposes `<projectId>.<datasetName>`
-      if (source.id.startsWith('$.resources.')) {
+      // Without an attribute, a reference to a dataset resolves to its name, not `<projectId>.<datasetName>`
+      if (source.id.startsWith('$.resources.') && !source.id.slice('$.resources.'.length).includes('.')) {
         errors.push({
           type: 'invalid_value',
-          message: `Dataset source "${source.id}" must be "<projectId>.<datasetName>", not a resource reference`,
+          message: `Dataset source "${source.id}" must reference the dataset's \`resourceId\`, as "${source.id}.resourceId"`,
         })
       } else if (!isReference(source.id) && !DATASET_SOURCE_PATTERN.test(source.id)) {
         errors.push({type: 'invalid_format', message: `Dataset source "${source.id}" must be "<projectId>.<datasetName>"`})
