@@ -36,7 +36,7 @@ import {runValidation} from '../utils/validation.js'
  *     apiKey: process.env.OPEN_ROUTER_KEY,
  *   },
  *   robotToken: '$.resources.demo-agent-robot.token',
- *   projectId: 'abc123',
+ *   project: 'abc123',
  *   dataset: 'production',
  * })
  * ```

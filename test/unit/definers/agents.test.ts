@@ -73,11 +73,11 @@ describe('defineAgent', () => {
       region: 'virginia',
       model: validModel,
       robotToken: '$.resources.demo-agent-robot.token',
-      projectId: 'abc123',
+      project: 'abc123',
       dataset: 'staging',
     })
     expect(agentResource.robotToken).toStrictEqual('$.resources.demo-agent-robot.token')
-    expect(agentResource.projectId).toStrictEqual('abc123')
+    expect(agentResource.project).toStrictEqual('abc123')
     expect(agentResource.dataset).toStrictEqual('staging')
   })
 

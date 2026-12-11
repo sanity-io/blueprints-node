@@ -85,23 +85,23 @@ describe('validateAgent', () => {
     })
   })
 
-  describe('projectId', () => {
-    test.each(['abc123', 'tsn8pcsf'])('should accept the project id %s', (projectId) => {
-      expect(validateAgent({...validAgent, projectId})).toHaveLength(0)
+  describe('project', () => {
+    test.each(['abc123', 'tsn8pcsf'])('should accept the project id %s', (project) => {
+      expect(validateAgent({...validAgent, project})).toHaveLength(0)
     })
 
-    test.each(['$.resources.demo-project.id', '$.values.projectId'])('should skip the format check for the reference %s', (projectId) => {
-      expect(validateAgent({...validAgent, projectId})).toHaveLength(0)
+    test.each(['$.resources.demo-project.id', '$.values.project'])('should skip the format check for the reference %s', (project) => {
+      expect(validateAgent({...validAgent, project})).toHaveLength(0)
     })
 
-    test('should return an error if projectId is not a string', () => {
-      const errors = validateAgent({...validAgent, projectId: 42})
-      expect(errors).toContainEqual({type: 'invalid_type', message: '`projectId` must be a string'})
+    test('should return an error if project is not a string', () => {
+      const errors = validateAgent({...validAgent, project: 42})
+      expect(errors).toContainEqual({type: 'invalid_type', message: '`project` must be a string'})
     })
 
-    test.each(['ABC123', 'has space', 'abc.123', ''])('should reject the project id %s', (projectId) => {
-      const errors = validateAgent({...validAgent, projectId})
-      expect(errors).toContainEqual({type: 'invalid_format', message: '`projectId` must be lowercase letters and digits'})
+    test.each(['ABC123', 'has space', 'abc.123', ''])('should reject the project id %s', (project) => {
+      const errors = validateAgent({...validAgent, project})
+      expect(errors).toContainEqual({type: 'invalid_format', message: '`project` must be lowercase letters and digits'})
     })
   })
 

@@ -38,7 +38,7 @@ const AGENT_REGIONS = [
  * Validates that the given resource is a valid Agent.
  *
  * @remarks
- * Validates the `name` slug, optional `description`, the `region` allowlist, the `model` shape, and the optional `robotToken`, `projectId` and `dataset`; secrets are presence-checked only and references skip format checks.
+ * Validates the `name` slug, optional `description`, the `region` allowlist, the `model` shape, and the optional `robotToken`, `project` and `dataset`; secrets are presence-checked only and references skip format checks.
  * @param resource The Agent resource
  * @hidden
  * @category Validation
@@ -93,11 +93,11 @@ export function validateAgent(resource: unknown): BlueprintError[] {
     }
   }
 
-  if ('projectId' in resource && typeof resource.projectId !== 'undefined') {
-    if (typeof resource.projectId !== 'string') {
-      errors.push({type: 'invalid_type', message: '`projectId` must be a string'})
-    } else if (!isReference(resource.projectId) && !PROJECT_ID.test(resource.projectId)) {
-      errors.push({type: 'invalid_format', message: '`projectId` must be lowercase letters and digits'})
+  if ('project' in resource && typeof resource.project !== 'undefined') {
+    if (typeof resource.project !== 'string') {
+      errors.push({type: 'invalid_type', message: '`project` must be a string'})
+    } else if (!isReference(resource.project) && !PROJECT_ID.test(resource.project)) {
+      errors.push({type: 'invalid_format', message: '`project` must be lowercase letters and digits'})
     }
   }
 
