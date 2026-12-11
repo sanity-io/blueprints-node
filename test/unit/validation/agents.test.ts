@@ -43,6 +43,68 @@ describe('validateAgent', () => {
     })
   })
 
+  describe('robotToken and dataset', () => {
+    test('should accept a robot token reference and a dataset', () => {
+      const errors = validateAgent({...validAgent, robotToken: '$.resources.demo-robot.token', dataset: 'production'})
+      expect(errors).toHaveLength(0)
+    })
+
+    test('should return an error if robotToken is not a string', () => {
+      const errors = validateAgent({...validAgent, robotToken: 42})
+      expect(errors).toContainEqual({type: 'invalid_type', message: '`robotToken` must be a string'})
+    })
+
+    test('should return an error if robotToken is empty', () => {
+      const errors = validateAgent({...validAgent, robotToken: ''})
+      expect(errors).toContainEqual({type: 'invalid_value', message: '`robotToken` must be a non-empty string'})
+    })
+
+    test('should return an error if dataset is not a string', () => {
+      const errors = validateAgent({...validAgent, dataset: true})
+      expect(errors).toContainEqual({type: 'invalid_type', message: '`dataset` must be a string'})
+    })
+
+    test.each(['Production', '-staging', 'has space', 'a'.repeat(65)])('should reject the dataset name %s', (dataset) => {
+      const errors = validateAgent({...validAgent, dataset})
+      expect(errors.some((e) => e.type === 'invalid_format' && e.message.startsWith('`dataset`'))).toBe(true)
+    })
+
+    test.each(['production', 'staging_2', 'a-b'])('should accept the dataset name %s', (dataset) => {
+      expect(validateAgent({...validAgent, dataset})).toHaveLength(0)
+    })
+
+    test.each(['$.resources.demo-dataset.name', '$.values.dataset', '$.parameters.dataset'])(
+      'should skip the dataset format check for the reference %s',
+      (dataset) => {
+        expect(validateAgent({...validAgent, dataset})).toHaveLength(0)
+      },
+    )
+
+    test.each(['$.values.robotToken', '$.parameters.robotToken'])('should accept the robot token reference %s', (robotToken) => {
+      expect(validateAgent({...validAgent, robotToken})).toHaveLength(0)
+    })
+  })
+
+  describe('project', () => {
+    test.each(['abc123', 'tsn8pcsf'])('should accept the project id %s', (project) => {
+      expect(validateAgent({...validAgent, project})).toHaveLength(0)
+    })
+
+    test.each(['$.resources.demo-project.id', '$.values.project'])('should skip the format check for the reference %s', (project) => {
+      expect(validateAgent({...validAgent, project})).toHaveLength(0)
+    })
+
+    test('should return an error if project is not a string', () => {
+      const errors = validateAgent({...validAgent, project: 42})
+      expect(errors).toContainEqual({type: 'invalid_type', message: '`project` must be a string'})
+    })
+
+    test.each(['ABC123', 'has space', 'abc.123', ''])('should reject the project id %s', (project) => {
+      const errors = validateAgent({...validAgent, project})
+      expect(errors).toContainEqual({type: 'invalid_format', message: '`project` must be lowercase letters and digits'})
+    })
+  })
+
   describe('sad paths', () => {
     test('should return an error if config is falsey', () => {
       const errors = validateAgent(undefined)
