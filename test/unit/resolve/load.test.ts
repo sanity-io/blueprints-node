@@ -73,12 +73,6 @@ describe('findBlueprintFile', () => {
   test('should return undefined when the path does not exist', () => {
     expect(findBlueprintFile(join(dir, 'missing'))).toBeUndefined()
   })
-
-  test('should not search above the Git root', () => {
-    write('blueprint.json', document)
-    mkdirSync(join(dir, 'repo', '.git'), {recursive: true})
-    expect(findBlueprintFile(join(dir, 'repo'))).toBeUndefined()
-  })
 })
 
 describe('findBlueprintDirectory', () => {
@@ -101,20 +95,11 @@ describe('findBlueprintDirectory', () => {
     expect(findBlueprintDirectory(join(dir, 'a'))).toStrictEqual({dir, blueprintPath})
   })
 
-  test('should search the Git root and stop there', () => {
-    write('blueprint.json', document)
-    mkdirSync(join(dir, 'repo', '.git'), {recursive: true})
-    mkdirSync(join(dir, 'repo', 'app'))
-    expect(findBlueprintDirectory(join(dir, 'repo', 'app'))).toBeUndefined()
-
-    const blueprintPath = write('repo/blueprint.json', document)
-    expect(findBlueprintDirectory(join(dir, 'repo', 'app'))).toStrictEqual({dir: join(dir, 'repo'), blueprintPath})
-  })
-
-  test('should stop at a .git file, as in a worktree', () => {
-    write('blueprint.json', document)
-    write('worktree/.git', 'gitdir: elsewhere')
-    expect(findBlueprintDirectory(join(dir, 'worktree'))).toBeUndefined()
+  test('should search past a nested Git repository', () => {
+    const blueprintPath = write('blueprint.json', document)
+    mkdirSync(join(dir, 'studio', '.git'), {recursive: true})
+    mkdirSync(join(dir, 'studio', 'schemas'))
+    expect(findBlueprintDirectory(join(dir, 'studio', 'schemas'))).toStrictEqual({dir, blueprintPath})
   })
 })
 

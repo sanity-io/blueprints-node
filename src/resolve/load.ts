@@ -46,7 +46,6 @@ export function findBlueprintFile(path: string = cwd()): string | undefined {
  * Find the nearest blueprint directory
  *
  * A blueprint directory holds one of {@link BLUEPRINT_FILE_NAMES}. Searches the given directory, then its parents.
- * The search stops at the directory that holds `.git`.
  * A `.sanity/blueprint.config.json` alone does not mark a blueprint directory.
  *
  * @param path A directory, or a file in one. Defaults to the current working directory.
@@ -67,7 +66,7 @@ export function findBlueprintDirectory(path: string = cwd()): BlueprintDirectory
       return existsSync(configPath) ? {dir, blueprintPath: join(dir, name), configPath} : {dir, blueprintPath: join(dir, name)}
     }
     const parent = dirname(dir)
-    if (parent === dir || existsSync(join(dir, '.git'))) return undefined
+    if (parent === dir) return undefined
     dir = parent
   }
 }
