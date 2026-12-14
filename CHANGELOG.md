@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.2](https://github.com/sanity-io/blueprints-node/compare/v0.41.1...v0.41.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **resolve:** configFile functions consider updatedAt ([#244](https://github.com/sanity-io/blueprints-node/issues/244)) ([20690d7](https://github.com/sanity-io/blueprints-node/commit/20690d7462a9694242729000a66648613c7c8cd9))
+
 ## [0.41.1](https://github.com/sanity-io/blueprints-node/compare/v0.41.0...v0.41.1) (2026-12-14)
 
 
