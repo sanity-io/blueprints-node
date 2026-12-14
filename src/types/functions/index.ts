@@ -267,8 +267,6 @@ export interface BlueprintPubSubFunctionResource extends BlueprintBaseFunctionRe
 /**
  * A durable, step-based function.
  *
- * Deploying Durable Functions via Blueprints is experimental.
- * @beta
  * @category Functions Types
  */
 export interface BlueprintDurableFunctionResource extends BlueprintBaseFunctionResource {
@@ -426,7 +424,6 @@ export type BlueprintPubSubFunctionConfig = Omit<BlueprintPubSubFunctionResource
 /**
  * Configuration for defining a durable function.
  * @public
- * @beta
  * @category Functions Types
  * @interface
  */
