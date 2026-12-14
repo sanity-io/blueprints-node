@@ -57,6 +57,8 @@ export interface StackConfig extends StackIds {
  */
 export interface StackConfigFile extends StackIds {
   configPath: string
+  /** When the file was last written, in milliseconds since the epoch. Absent when the file has no numeric `updatedAt`. */
+  updatedAt?: number
 }
 
 /**

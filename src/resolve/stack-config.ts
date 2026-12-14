@@ -27,7 +27,7 @@ const ID_KEYS: (keyof BlueprintsApiConfig)[] = ['organizationId', 'projectId', '
 /**
  * Read `.sanity/blueprint.config.json` from a blueprint directory
  * @param dir The blueprint directory. Defaults to the current working directory.
- * @returns The ids in the file and its path, or `undefined` when the file does not exist
+ * @returns The ids, `updatedAt`, and path of the file, or `undefined` when the file does not exist
  * @throws When the file exists and is not valid JSON
  * @internal
  * @private
@@ -36,7 +36,7 @@ const ID_KEYS: (keyof BlueprintsApiConfig)[] = ['organizationId', 'projectId', '
 export function readStackConfigFile(dir: string = cwd()): StackConfigFile | undefined {
   const configPath = resolve(dir, STACK_CONFIG_DIR, STACK_CONFIG_FILE)
   if (!existsSync(configPath)) return undefined
-  return {configPath, ...pickIds(parseConfigFile(configPath))}
+  return toStackConfigFile(configPath, parseConfigFile(configPath))
 }
 
 /**
@@ -51,7 +51,7 @@ export function readStackConfigFile(dir: string = cwd()): StackConfigFile | unde
  * ```
  * @param dir The blueprint directory
  * @param update The fields to set or remove
- * @returns The ids in the written file and its path
+ * @returns The ids, `updatedAt`, and path of the written file
  * @throws When the existing file is not valid JSON
  * @internal
  * @private
@@ -69,7 +69,7 @@ export function writeStackConfigFile(dir: string, update: StackConfigUpdate): St
   writeFileSync(tempPath, `${JSON.stringify(written, null, 2)}\n`)
   renameSync(tempPath, configPath)
 
-  return {configPath, ...pickIds(written)}
+  return toStackConfigFile(configPath, written)
 }
 
 /**
@@ -139,6 +139,13 @@ function parseConfigFile(configPath: string): Record<string, unknown> {
   } catch (error) {
     throw new Error(`Unable to parse ${configPath}`, {cause: error})
   }
+}
+
+function toStackConfigFile(configPath: string, values: Record<string, unknown>): StackConfigFile {
+  const {updatedAt} = values
+  const file: StackConfigFile = {configPath, ...pickIds(values)}
+  if (typeof updatedAt === 'number' && Number.isFinite(updatedAt)) file.updatedAt = updatedAt
+  return file
 }
 
 function pickIds(values: Record<string, unknown>): StackIds {
