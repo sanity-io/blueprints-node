@@ -2,7 +2,7 @@ import {mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync} from 'node:
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
-import {findBlueprintFile, loadBlueprintFile, readBlueprint} from '../../../src/resolve/index.js'
+import {findBlueprintDirectory, findBlueprintFile, loadBlueprintFile, readBlueprint} from '../../../src/resolve/index.js'
 
 const document = {
   blueprintVersion: '2024-10-01',
@@ -72,6 +72,49 @@ describe('findBlueprintFile', () => {
 
   test('should return undefined when the path does not exist', () => {
     expect(findBlueprintFile(join(dir, 'missing'))).toBeUndefined()
+  })
+
+  test('should not search above the Git root', () => {
+    write('blueprint.json', document)
+    mkdirSync(join(dir, 'repo', '.git'), {recursive: true})
+    expect(findBlueprintFile(join(dir, 'repo'))).toBeUndefined()
+  })
+})
+
+describe('findBlueprintDirectory', () => {
+  test('should return the directory, the blueprint file, and the Stack config', () => {
+    const blueprintPath = write('sanity.blueprint.ts', TS_MODULE)
+    const configPath = write('.sanity/blueprint.config.json', {stackId: 'ST-1'})
+    mkdirSync(join(dir, 'studios', 'marketing'), {recursive: true})
+
+    expect(findBlueprintDirectory(join(dir, 'studios', 'marketing'))).toStrictEqual({dir, blueprintPath, configPath})
+  })
+
+  test('should omit configPath when the directory has no Stack config', () => {
+    const blueprintPath = write('blueprint.json', document)
+    expect(findBlueprintDirectory(blueprintPath)).toStrictEqual({dir, blueprintPath})
+  })
+
+  test('should not treat a Stack config alone as a blueprint directory', () => {
+    const blueprintPath = write('blueprint.json', document)
+    write('a/.sanity/blueprint.config.json', {stackId: 'ST-1'})
+    expect(findBlueprintDirectory(join(dir, 'a'))).toStrictEqual({dir, blueprintPath})
+  })
+
+  test('should search the Git root and stop there', () => {
+    write('blueprint.json', document)
+    mkdirSync(join(dir, 'repo', '.git'), {recursive: true})
+    mkdirSync(join(dir, 'repo', 'app'))
+    expect(findBlueprintDirectory(join(dir, 'repo', 'app'))).toBeUndefined()
+
+    const blueprintPath = write('repo/blueprint.json', document)
+    expect(findBlueprintDirectory(join(dir, 'repo', 'app'))).toStrictEqual({dir: join(dir, 'repo'), blueprintPath})
+  })
+
+  test('should stop at a .git file, as in a worktree', () => {
+    write('blueprint.json', document)
+    write('worktree/.git', 'gitdir: elsewhere')
+    expect(findBlueprintDirectory(join(dir, 'worktree'))).toBeUndefined()
   })
 })
 

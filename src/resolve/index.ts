@@ -13,6 +13,7 @@
  */
 export {
   BLUEPRINT_FILE_NAMES,
+  findBlueprintDirectory,
   findBlueprintFile,
   loadBlueprintFile,
   readBlueprint,
@@ -30,5 +31,6 @@ export {
   STACK_CONFIG_DIR,
   STACK_CONFIG_FILE,
   stackIdsFromEnv,
+  writeStackConfigFile,
 } from './stack-config.js'
 export * from './types.js'

@@ -1,8 +1,8 @@
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs'
+import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest'
-import {readStackConfigFile, resolveStackConfig, stackIdsFromEnv} from '../../../src/resolve/index.js'
+import {readStackConfigFile, resolveStackConfig, stackIdsFromEnv, writeStackConfigFile} from '../../../src/resolve/index.js'
 
 let dir: string
 
@@ -13,6 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   rmSync(dir, {recursive: true, force: true})
   vi.unstubAllEnvs()
+  vi.useRealTimers()
 })
 
 function writeConfig(content: string) {
@@ -44,6 +45,45 @@ describe('readStackConfigFile', () => {
   test('should throw when the file is not valid JSON', () => {
     writeConfig('{not json')
     expect(() => readStackConfigFile(dir)).toThrow(/Unable to parse .*blueprint\.config\.json/)
+  })
+})
+
+describe('writeStackConfigFile', () => {
+  const configPath = () => join(dir, '.sanity', 'blueprint.config.json')
+  const readWritten = () => JSON.parse(readFileSync(configPath(), 'utf8'))
+
+  test('should create the file with the version and a timestamp', () => {
+    vi.setSystemTime(1_700_000_000_000)
+
+    expect(writeStackConfigFile(dir, {projectId: 'p1', stackId: 'ST-1'})).toStrictEqual({
+      configPath: configPath(),
+      projectId: 'p1',
+      stackId: 'ST-1',
+    })
+    expect(readWritten()).toStrictEqual({
+      projectId: 'p1',
+      stackId: 'ST-1',
+      blueprintConfigVersion: 'v2025-05-08',
+      updatedAt: 1_700_000_000_000,
+    })
+    expect(readdirSync(join(dir, '.sanity'))).toStrictEqual(['blueprint.config.json'])
+  })
+
+  test('should keep other fields and remove null fields', () => {
+    writeConfig(JSON.stringify({projectId: 'p1', stackId: 'ST-1', internalEnv: 'staging', runtimeCliVersion: '1.0.0'}))
+
+    const written = writeStackConfigFile(dir, {organizationId: 'o1', projectId: null, stackId: 'ST-2'})
+
+    expect(written).toStrictEqual({configPath: configPath(), organizationId: 'o1', stackId: 'ST-2'})
+    expect(readWritten()).toMatchObject({internalEnv: 'staging', runtimeCliVersion: '1.0.0', organizationId: 'o1', stackId: 'ST-2'})
+    expect(readWritten()).not.toHaveProperty('projectId')
+  })
+
+  test('should throw and keep the file when it is not valid JSON', () => {
+    writeConfig('{not json')
+
+    expect(() => writeStackConfigFile(dir, {stackId: 'ST-1'})).toThrow(/Unable to parse .*blueprint\.config\.json/)
+    expect(readFileSync(configPath(), 'utf8')).toBe('{not json')
   })
 })
 
