@@ -83,7 +83,7 @@ export interface BlueprintDirectory {
   dir: string
   /** The absolute path of the blueprint file */
   blueprintPath: string
-  /** The `.sanity/blueprint.config.json` in the directory, when one exists */
+  /** The absolute path of the `.sanity/blueprint.config.json` in the directory, when one exists */
   configPath?: string
 }
 
@@ -137,7 +137,7 @@ export interface BlueprintInfo extends StackConfig, LoadedBlueprintFile {
   resources: BlueprintResource[]
   /** `resources` keyed by name. A later duplicate name wins. */
   resourcesByName: Record<string, BlueprintResource>
-  /** The `.sanity/blueprint.config.json` that was read, when one exists */
+  /** The absolute path of the `.sanity/blueprint.config.json` that was read, when one exists */
   configPath?: string
 }
 
