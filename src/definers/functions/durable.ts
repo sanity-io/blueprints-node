@@ -7,8 +7,6 @@ import {defineBaseFunction} from './base.js'
 /**
  * Defines a durable function resource.
  *
- * Deploying Durable Functions via Blueprints is experimental.
- *
  * @example
  * ```ts
  * defineDurableFunction({
@@ -19,7 +17,6 @@ import {defineBaseFunction} from './base.js'
  *
  * @param functionConfig The configuration for the function
  * @public
- * @beta
  * @category Definers
  * @expandType BlueprintDurableConfig
  * @returns The validated durable function resource

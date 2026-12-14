@@ -537,7 +537,6 @@ export function validatePubSubFunction(functionResource: unknown): BlueprintErro
 /**
  * Validates a durable function resource configuration.
  * @param functionResource The function resource to validate
- * @alpha
  * @hidden
  * @category Functions Types
  * @returns Array of validation errors, empty if valid
