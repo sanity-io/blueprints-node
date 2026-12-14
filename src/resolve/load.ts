@@ -4,8 +4,15 @@ import {cwd} from 'node:process'
 import type {Blueprint, BlueprintModule} from '../index.js'
 import {byName} from './by-name.js'
 import {canRetryWithJiti, findJiti, importNative} from './import.js'
-import {readStackConfigFile, resolveStackConfig, stackIdsFromEnv} from './stack-config.js'
-import type {BlueprintInfo, BlueprintLoader, LoadBlueprintFileOptions, LoadedBlueprintFile, ReadBlueprintOptions} from './types.js'
+import {readStackConfigFile, resolveStackConfig, STACK_CONFIG_DIR, STACK_CONFIG_FILE, stackIdsFromEnv} from './stack-config.js'
+import type {
+  BlueprintDirectory,
+  BlueprintInfo,
+  BlueprintLoader,
+  LoadBlueprintFileOptions,
+  LoadedBlueprintFile,
+  ReadBlueprintOptions,
+} from './types.js'
 
 const EXTENSIONS = ['.json', '.js', '.mjs', '.ts']
 const BASE_NAMES = EXTENSIONS.map((ext) => `blueprint${ext}`)
@@ -21,7 +28,7 @@ export const BLUEPRINT_FILE_NAMES = [...BASE_NAMES, ...BASE_NAMES.map((name) => 
 /**
  * Find a blueprint file
  *
- * Returns a file path as is. Searches a directory, then its parents, for {@link BLUEPRINT_FILE_NAMES}.
+ * Returns a file path as is. Searches a directory like {@link findBlueprintDirectory}.
  *
  * @param path A blueprint file or directory. Defaults to the current working directory.
  * @returns The absolute path of the file, or `undefined` when none is found
@@ -30,17 +37,37 @@ export const BLUEPRINT_FILE_NAMES = [...BASE_NAMES, ...BASE_NAMES.map((name) => 
  * @category Resolve
  */
 export function findBlueprintFile(path: string = cwd()): string | undefined {
+  const target = resolve(path)
+  if (existsSync(target) && statSync(target).isFile()) return target
+  return findBlueprintDirectory(target)?.blueprintPath
+}
+
+/**
+ * Find the nearest blueprint directory
+ *
+ * A blueprint directory holds one of {@link BLUEPRINT_FILE_NAMES}. Searches the given directory, then its parents.
+ * The search stops at the directory that holds `.git`.
+ * A `.sanity/blueprint.config.json` alone does not mark a blueprint directory.
+ *
+ * @param path A directory, or a file in one. Defaults to the current working directory.
+ * @returns The directory and its files, or `undefined` when none is found
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export function findBlueprintDirectory(path: string = cwd()): BlueprintDirectory | undefined {
   let dir = resolve(path)
   if (!existsSync(dir)) return undefined
-  if (statSync(dir).isFile()) return dir
+  if (statSync(dir).isFile()) dir = dirname(dir)
 
   while (true) {
-    for (const name of BLUEPRINT_FILE_NAMES) {
-      const candidate = join(dir, name)
-      if (existsSync(candidate)) return candidate
+    const name = BLUEPRINT_FILE_NAMES.find((candidate) => existsSync(join(dir, candidate)))
+    if (name) {
+      const configPath = join(dir, STACK_CONFIG_DIR, STACK_CONFIG_FILE)
+      return existsSync(configPath) ? {dir, blueprintPath: join(dir, name), configPath} : {dir, blueprintPath: join(dir, name)}
     }
     const parent = dirname(dir)
-    if (parent === dir) return undefined
+    if (parent === dir || existsSync(join(dir, '.git'))) return undefined
     dir = parent
   }
 }

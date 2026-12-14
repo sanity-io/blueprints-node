@@ -60,6 +60,34 @@ export interface StackConfigFile extends StackIds {
 }
 
 /**
+ * The fields {@link writeStackConfigFile} sets. A `null` value removes the field.
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export interface StackConfigUpdate {
+  organizationId?: string | null
+  projectId?: string | null
+  stackId?: string | null
+  [field: string]: unknown
+}
+
+/**
+ * A directory that holds a blueprint file
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export interface BlueprintDirectory {
+  /** The absolute path of the directory */
+  dir: string
+  /** The absolute path of the blueprint file */
+  blueprintPath: string
+  /** The `.sanity/blueprint.config.json` in the directory, when one exists */
+  configPath?: string
+}
+
+/**
  * Imports a blueprint file and returns its default export
  * @category Resolve
  */

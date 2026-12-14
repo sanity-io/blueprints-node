@@ -1,8 +1,10 @@
-import {existsSync, readFileSync} from 'node:fs'
-import {resolve} from 'node:path'
-import {cwd, env as processEnv} from 'node:process'
+import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs'
+import {dirname, resolve} from 'node:path'
+import {cwd, pid, env as processEnv} from 'node:process'
 import type {BlueprintsApiConfig} from '../index.js'
-import type {ConfigSource, StackConfig, StackConfigFile, StackIdSources, StackIds} from './types.js'
+import type {ConfigSource, StackConfig, StackConfigFile, StackConfigUpdate, StackIdSources, StackIds} from './types.js'
+
+const STACK_CONFIG_VERSION = 'v2025-05-08'
 
 /**
  * The directory next to the blueprint file that holds the Stack config
@@ -34,15 +36,40 @@ const ID_KEYS: (keyof BlueprintsApiConfig)[] = ['organizationId', 'projectId', '
 export function readStackConfigFile(dir: string = cwd()): StackConfigFile | undefined {
   const configPath = resolve(dir, STACK_CONFIG_DIR, STACK_CONFIG_FILE)
   if (!existsSync(configPath)) return undefined
+  return {configPath, ...pickIds(parseConfigFile(configPath))}
+}
 
-  let parsed: Record<string, unknown>
-  try {
-    parsed = JSON.parse(readFileSync(configPath, 'utf8'))
-  } catch (error) {
-    throw new Error(`Unable to parse ${configPath}`, {cause: error})
-  }
+/**
+ * Write `.sanity/blueprint.config.json` in a blueprint directory
+ *
+ * Merges the update into the existing file and keeps fields it does not name. A `null` value removes the field.
+ * Sets `blueprintConfigVersion` and `updatedAt`. Replaces the file in one step.
+ *
+ * @example
+ * ```ts
+ * writeStackConfigFile(dir, {organizationId: 'o1', projectId: null, stackId: 'ST-abc123'})
+ * ```
+ * @param dir The blueprint directory
+ * @param update The fields to set or remove
+ * @returns The ids in the written file and its path
+ * @throws When the existing file is not valid JSON
+ * @internal
+ * @private
+ * @category Resolve
+ */
+export function writeStackConfigFile(dir: string, update: StackConfigUpdate): StackConfigFile {
+  const configPath = resolve(dir, STACK_CONFIG_DIR, STACK_CONFIG_FILE)
+  const existing = existsSync(configPath) ? parseConfigFile(configPath) : {}
 
-  return {configPath, ...pickIds(parsed)}
+  const merged: Record<string, unknown> = {...existing, ...update, blueprintConfigVersion: STACK_CONFIG_VERSION, updatedAt: Date.now()}
+  const written = Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null && value !== undefined))
+
+  mkdirSync(dirname(configPath), {recursive: true})
+  const tempPath = `${configPath}.${pid}.tmp`
+  writeFileSync(tempPath, `${JSON.stringify(written, null, 2)}\n`)
+  renameSync(tempPath, configPath)
+
+  return {configPath, ...pickIds(written)}
 }
 
 /**
@@ -104,6 +131,14 @@ export function resolveStackConfig(sources: StackIdSources = {}): StackConfig {
   }
 
   return config
+}
+
+function parseConfigFile(configPath: string): Record<string, unknown> {
+  try {
+    return JSON.parse(readFileSync(configPath, 'utf8'))
+  } catch (error) {
+    throw new Error(`Unable to parse ${configPath}`, {cause: error})
+  }
 }
 
 function pickIds(values: Record<string, unknown>): StackIds {
