@@ -22,18 +22,19 @@ function writeConfig(content: string) {
 }
 
 describe('readStackConfigFile', () => {
-  test('should return the ids and the path of the file', () => {
-    writeConfig(JSON.stringify({projectId: 'p1', stackId: 'ST-1', blueprintConfigVersion: 'v2025-05-08'}))
+  test('should return the ids, updatedAt, and the path of the file', () => {
+    writeConfig(JSON.stringify({projectId: 'p1', stackId: 'ST-1', blueprintConfigVersion: 'v2025-05-08', updatedAt: 1_700_000_000_000}))
 
     expect(readStackConfigFile(dir)).toStrictEqual({
       configPath: join(dir, '.sanity', 'blueprint.config.json'),
       projectId: 'p1',
       stackId: 'ST-1',
+      updatedAt: 1_700_000_000_000,
     })
   })
 
-  test('should drop ids that are not non-empty strings', () => {
-    writeConfig(JSON.stringify({organizationId: '', projectId: 42, stackId: 'ST-1'}))
+  test('should drop ids that are not non-empty strings, and an updatedAt that is not a number', () => {
+    writeConfig(JSON.stringify({organizationId: '', projectId: 42, stackId: 'ST-1', updatedAt: '2026-12-14'}))
 
     expect(readStackConfigFile(dir)).toStrictEqual({configPath: join(dir, '.sanity', 'blueprint.config.json'), stackId: 'ST-1'})
   })
@@ -59,6 +60,7 @@ describe('writeStackConfigFile', () => {
       configPath: configPath(),
       projectId: 'p1',
       stackId: 'ST-1',
+      updatedAt: 1_700_000_000_000,
     })
     expect(readWritten()).toStrictEqual({
       projectId: 'p1',
@@ -74,7 +76,7 @@ describe('writeStackConfigFile', () => {
 
     const written = writeStackConfigFile(dir, {organizationId: 'o1', projectId: null, stackId: 'ST-2'})
 
-    expect(written).toStrictEqual({configPath: configPath(), organizationId: 'o1', stackId: 'ST-2'})
+    expect(written).toStrictEqual({configPath: configPath(), organizationId: 'o1', stackId: 'ST-2', updatedAt: expect.any(Number)})
     expect(readWritten()).toMatchObject({internalEnv: 'staging', runtimeCliVersion: '1.0.0', organizationId: 'o1', stackId: 'ST-2'})
     expect(readWritten()).not.toHaveProperty('projectId')
   })
