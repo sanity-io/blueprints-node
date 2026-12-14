@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.1](https://github.com/sanity-io/blueprints-node/compare/v0.41.0...v0.41.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **resolve:** no git boundary ([#242](https://github.com/sanity-io/blueprints-node/issues/242)) ([1f23bd2](https://github.com/sanity-io/blueprints-node/commit/1f23bd285cfd2eab2106259841e1e1760434e055))
+
 ## [0.41.0](https://github.com/sanity-io/blueprints-node/compare/v0.40.0...v0.41.0) (2026-12-14)
 
 
