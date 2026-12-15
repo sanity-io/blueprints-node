@@ -1,5 +1,5 @@
 import {type BlueprintAgentConfig, type BlueprintAgentResource, validateAgent} from '../index.js'
-import {toLifecycle} from '../utils/references.js'
+import {toLifecycle, toReference} from '../utils/references.js'
 import {runValidation} from '../utils/validation.js'
 
 /**
@@ -36,6 +36,9 @@ import {runValidation} from '../utils/validation.js'
  *     baseURL: 'https://openrouter.ai/api/v1',
  *     apiKey: process.env.OPEN_ROUTER_KEY,
  *   },
+ *   robotToken: '$.resources.demo-agent-robot.token',
+ *   project: 'abc123',
+ *   dataset: 'production',
  * })
  * ```
  * @param config The agent configuration
@@ -46,7 +49,7 @@ import {runValidation} from '../utils/validation.js'
  * @returns The agent resource
  */
 export function defineAgent(config: BlueprintAgentConfig): BlueprintAgentResource {
-  const {name, src, lifecycle, ...rest} = config
+  const {name, src, lifecycle, robotToken, project, dataset, ...rest} = config
 
   const agentResource: BlueprintAgentResource = {
     ...rest,
@@ -54,6 +57,9 @@ export function defineAgent(config: BlueprintAgentConfig): BlueprintAgentResourc
     type: 'sanity.agent',
     src: src ?? `agents/${name}`,
   }
+  if (robotToken !== undefined) agentResource.robotToken = toReference(robotToken)
+  if (project !== undefined) agentResource.project = toReference(project)
+  if (dataset !== undefined) agentResource.dataset = toReference(dataset)
   if (lifecycle) agentResource.lifecycle = toLifecycle(lifecycle)
 
   runValidation(agentResource, () => validateAgent(agentResource))
