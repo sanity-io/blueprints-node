@@ -1,4 +1,4 @@
-import type {ThrottleConfig, ThrottleConfigInput} from '../types/functions/index.js'
+import type {BlueprintQueueFunctionThrottleConfig, BlueprintQueueFunctionThrottleConfigInput} from '../types/functions/index.js'
 import {parseDuration} from './parse-duration.js'
 
 /**
@@ -8,7 +8,7 @@ import {parseDuration} from './parse-duration.js'
  * @internal
  * @returns The throttle config, with `period` in seconds
  */
-export function createThrottleObject(throttle: ThrottleConfigInput): ThrottleConfig {
+export function createThrottleObject(throttle: BlueprintQueueFunctionThrottleConfigInput): BlueprintQueueFunctionThrottleConfig {
   const {limit, period, burst, key} = throttle
 
   // `period` is required, so there is nothing sensible to parse without it

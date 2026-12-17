@@ -54,23 +54,6 @@ interface BlueprintCommonFunctionResource extends BlueprintResource {
 }
 
 /**
- * Configuration used for Queue function types.
- * @category Functions Types
- */
-interface QueueConfig {
-  /**
-   * How many messages run at once, and whether they run in order.
-   * @defaultValue `{limit: 2, fifo: false}`
-   */
-  concurrency?: ConcurrencyConfig
-  /**
-   * Debounce configuration, with any durations already resolved to seconds.
-   * Definers accept the wider {@link DebounceInput} and parse it into this shape.
-   */
-  debounce?: DebounceConfig
-}
-
-/**
  * How many messages a Queue function runs at once, and if they are processed in order.
  *
  * - `{limit: 1, fifo: true}` processes messages one at a time, in order.
@@ -83,7 +66,7 @@ interface QueueConfig {
  * Changing `fifo` on a deployed function replaces its queue, and messages still waiting in the old queue are lost.
  * @category Functions Types
  */
-export interface ConcurrencyConfig {
+export interface BlueprintQueueFunctionConcurrencyConfig {
   /**
    * Maximum number of messages processed at once, from 1 to 1000.
    * A limit of 1 needs `fifo: true`.
@@ -107,7 +90,7 @@ export interface ConcurrencyConfig {
  * Starts at most `limit` messages per `period`; messages over the rate stay queued and are delivered late, not dropped.
  * @category Functions Types
  */
-export interface ThrottleConfig {
+export interface BlueprintQueueFunctionThrottleConfig {
   /**
    * Maximum number of messages started per `period`
    */
@@ -132,7 +115,7 @@ export interface ThrottleConfig {
  * Throttle configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
  */
-export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
+export interface BlueprintQueueFunctionThrottleConfigInput extends Omit<BlueprintQueueFunctionThrottleConfig, 'period'> {
   /**
    * Length of the throttle period.
    * A number is read as seconds, a string is parsed as a duration, e.g. `'1 minute'`.
@@ -141,10 +124,10 @@ export interface ThrottleConfigInput extends Omit<ThrottleConfig, 'period'> {
 }
 
 /**
- * Configuration used when debouncing Queue or Workflow function types.
+ * Configuration used when debouncing Queue function types.
  * @category Functions Types
  */
-export interface DebounceConfig {
+export interface BlueprintQueueFunctionDebounceConfig {
   /**
    * Debounce window in seconds
    */
@@ -163,10 +146,10 @@ export interface DebounceConfig {
  * Debounce configuration as accepted by a function definer, before durations are parsed.
  * @category Functions Types
  */
-export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'maxWindow'> {
+export interface BlueprintQueueFunctionDebounceConfigInput extends Omit<BlueprintQueueFunctionDebounceConfig, 'window' | 'maxWindow'> {
   /**
-   * Debounce window
-   * A number is read as  seconds, a string is parsed as a duration, e.g. `'5 minutes'`.
+   * Debounce window.
+   * A number is read as seconds, a string is parsed as a duration, e.g. `'5 minutes'`.
    */
   window: string | number
   /**
@@ -182,7 +165,7 @@ export interface DebounceConfigInput extends Omit<DebounceConfig, 'window' | 'ma
  * used as the window, or as a full config.
  * @category Functions Types
  */
-export type DebounceInput = string | number | DebounceConfigInput
+export type BlueprintQueueFunctionDebounceInput = string | number | BlueprintQueueFunctionDebounceConfigInput
 
 /**
  * Base function resource with common properties for all function types that can belong to projects.
@@ -236,13 +219,23 @@ export interface BlueprintSyncTagInvalidateFunctionResource extends BlueprintBas
 }
 
 /**
- * A function resource triggered by sync tag invalidate events
+ * A function resource whose invocations run through a queue. It can also be triggered by Content Lake events.
  * @category Functions Types
  */
-export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionResource, QueueConfig {
+export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionResource {
   type: 'sanity.function.queue'
   /** Optional Content Lake event source that triggers the function */
   event?: BlueprintFunctionResourceContentLakeEvent
+  /**
+   * How many messages run at once, and whether they run in order.
+   * @defaultValue `{limit: 2, fifo: false}`, applied by the functions service when omitted
+   */
+  concurrency?: BlueprintQueueFunctionConcurrencyConfig
+  /**
+   * Debounce configuration, with any durations already resolved to seconds.
+   * Definers accept the wider {@link BlueprintQueueFunctionDebounceInput} and parse it into this shape.
+   */
+  debounce?: BlueprintQueueFunctionDebounceConfig
   /**
    * Total delivery attempts per message, at most 100: `1` delivers once and never retries, `3` delivers once and retries twice.
    * Messages that use up their attempts are moved to a Dead Letter Queue.
@@ -251,9 +244,9 @@ export interface BlueprintQueueFunctionResource extends BlueprintBaseFunctionRes
   maxAttempts?: number
   /**
    * Throttle configuration, with `period` already resolved to seconds.
-   * Definers accept the wider {@link ThrottleConfigInput} and parse it into this shape.
+   * Definers accept the wider {@link BlueprintQueueFunctionThrottleConfigInput} and parse it into this shape.
    */
-  throttle?: ThrottleConfig
+  throttle?: BlueprintQueueFunctionThrottleConfig
 }
 
 /**
@@ -460,11 +453,11 @@ export interface BlueprintFunctionQueueConfig {
    * A number is shorthand for `{limit: <number>}`; use the full config to also process messages in order.
    * @defaultValue `{limit: 2, fifo: false}`
    */
-  concurrency?: number | ConcurrencyConfig
+  concurrency?: number | BlueprintQueueFunctionConcurrencyConfig
   /** Debounce configuration, as a duration or a full config */
-  debounce?: DebounceInput
+  debounce?: BlueprintQueueFunctionDebounceInput
   /** Throttle configuration */
-  throttle?: ThrottleConfigInput
+  throttle?: BlueprintQueueFunctionThrottleConfigInput
   /**
    * Total delivery attempts per message, at most 100.
    * @defaultValue `3`

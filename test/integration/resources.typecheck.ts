@@ -33,6 +33,7 @@ import {
   type BlueprintProjectResourceLifecycle,
   type BlueprintProjectRoleResource,
   type BlueprintPubSubFunctionResource,
+  type BlueprintQueueFunctionConcurrencyConfig,
   type BlueprintQueueFunctionResource,
   type BlueprintResource,
   type BlueprintRoleConfig,
@@ -43,7 +44,6 @@ import {
   type BlueprintStudioResource,
   type BlueprintSyncTagInvalidateFunctionResource,
   type BlueprintSyncTagInvalidateFunctionResourceEvent,
-  type ConcurrencyConfig,
   defineApplication,
   defineAssetSourceView,
   defineContentResource,
@@ -190,7 +190,7 @@ const queueFunction: BlueprintQueueFunctionResource = defineFunction({
   queue: true,
 })
 
-const orderedConcurrency: ConcurrencyConfig = {limit: 5, fifo: true, key: 'event.data.documentId'}
+const orderedConcurrency: BlueprintQueueFunctionConcurrencyConfig = {limit: 5, fifo: true, key: 'event.data.documentId'}
 const orderedQueueFunction: BlueprintQueueFunctionResource = defineFunction({
   name: 'ordered-stuff',
   queue: {concurrency: orderedConcurrency},
