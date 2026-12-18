@@ -1,4 +1,4 @@
-import type {DebounceConfig, DebounceInput} from '../types/functions/index.js'
+import type {BlueprintQueueFunctionDebounceConfig, BlueprintQueueFunctionDebounceInput} from '../types/functions/index.js'
 import {parseDuration} from './parse-duration.js'
 
 /**
@@ -8,7 +8,7 @@ import {parseDuration} from './parse-duration.js'
  * @internal
  * @returns The debounce config, with `window` and `maxWindow` in seconds
  */
-export function createDebounceObject(debounce: DebounceInput): DebounceConfig {
+export function createDebounceObject(debounce: BlueprintQueueFunctionDebounceInput): BlueprintQueueFunctionDebounceConfig {
   if (typeof debounce !== 'object') {
     return {window: parseDuration(debounce, 's')}
   }

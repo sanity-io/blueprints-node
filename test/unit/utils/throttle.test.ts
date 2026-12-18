@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest'
-import type {ThrottleConfig} from '../../../src/index.js'
+import type {BlueprintQueueFunctionThrottleConfig} from '../../../src/index.js'
 import {createThrottleObject} from '../../../src/utils/throttle.js'
 
 describe('createThrottleObject', () => {
@@ -38,7 +38,7 @@ describe('createThrottleObject', () => {
   })
 
   test('returns a config that satisfies the resource shape', () => {
-    const throttle: ThrottleConfig = createThrottleObject({limit: 10, period: '1 minute'})
+    const throttle: BlueprintQueueFunctionThrottleConfig = createThrottleObject({limit: 10, period: '1 minute'})
     expect(typeof throttle.period).toBe('number')
   })
 })

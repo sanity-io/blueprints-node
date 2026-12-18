@@ -1,5 +1,5 @@
 import {describe, expect, test} from 'vitest'
-import type {DebounceConfig} from '../../../src/index.js'
+import type {BlueprintQueueFunctionDebounceConfig} from '../../../src/index.js'
 import {createDebounceObject} from '../../../src/utils/debounce.js'
 
 describe('createDebounceObject', () => {
@@ -45,7 +45,7 @@ describe('createDebounceObject', () => {
 
   test('returns a config that satisfies the resource shape', () => {
     // the return type is the narrow resource shape, so these are numbers without narrowing
-    const debounce: DebounceConfig = createDebounceObject({window: '5 minutes', maxWindow: '1 hour'})
+    const debounce: BlueprintQueueFunctionDebounceConfig = createDebounceObject({window: '5 minutes', maxWindow: '1 hour'})
     expect(typeof debounce.window).toBe('number')
     expect(typeof debounce.maxWindow).toBe('number')
   })
