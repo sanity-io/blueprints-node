@@ -1,4 +1,5 @@
 import type {ResourceRef} from '../resources.js'
+import type {IanaTimezone} from './timezone.js'
 
 // --- Function Event Types ---
 
@@ -94,6 +95,10 @@ export type BlueprintFunctionResourceContentLakeEvent =
   | ({type: 'media-library'} & BlueprintMediaLibraryFunctionResourceEvent)
   | ({type: 'sync-tag-invalidate'} & BlueprintSyncTagInvalidateFunctionResourceEvent)
 
+export type BlueprintDurableFunctionResourceEvent =
+  | BlueprintFunctionResourceContentLakeEvent
+  | ({type: 'schedule'} & BlueprintScheduledFunctionResourceEvent)
+
 /**
  * Dataset resource for scoping document functions to specific datasets
  * @example { type: 'dataset', id: 'my-project.production' }
@@ -142,6 +147,18 @@ export type BlueprintFunctionContentLakeEventConfig =
   | ({type: 'document'} & BlueprintDocumentFunctionConfigEvent)
   | ({type: 'media-library'} & BlueprintMediaLibraryFunctionResourceEvent)
   | ({type: 'sync-tag-invalidate'} & BlueprintSyncTagInvalidateFunctionConfigEvent)
+
+/**
+ * Durable event source configuration
+ * @category Durable Function Types
+ */
+export type BlueprintDurableFunctionEventConfig =
+  | BlueprintFunctionContentLakeEventConfig
+  | ({
+      type: 'schedule'
+      /** IANA timezone that the schedule runs in */
+      timezone?: IanaTimezone
+    } & BlueprintScheduledFunctionConfigEvent)
 
 /**
  * Media library resource for scoping media library functions

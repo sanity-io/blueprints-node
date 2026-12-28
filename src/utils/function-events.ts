@@ -1,6 +1,9 @@
+import {buildScheduledEvent} from '../definers/functions/events.js'
 import type {
   BlueprintDocumentFunctionConfigEvent,
   BlueprintDocumentFunctionResourceEvent,
+  BlueprintDurableFunctionEventConfig,
+  BlueprintDurableFunctionResourceEvent,
   BlueprintFunctionContentLakeEventConfig,
   BlueprintFunctionEventDatasetConfig,
   BlueprintFunctionResourceContentLakeEvent,
@@ -58,5 +61,18 @@ export function toContentLakeEvent(event: BlueprintFunctionContentLakeEventConfi
   if (typeof event !== 'object' || event === null) return event
   if (event.type === 'document') return {...toDocumentEvent(event), type: 'document'}
   if (event.type === 'sync-tag-invalidate') return {...toSyncTagInvalidateEvent(event), type: 'sync-tag-invalidate'}
+  return event
+}
+
+/**
+ * Turns a dataset resource in a Durable event source into the dataset the event listens to.
+ * @param event The event options that were passed to a definer
+ * @returns The event of the function resource
+ * @internal
+ */
+export function toDurableFunctionEvent(event: BlueprintDurableFunctionEventConfig): BlueprintDurableFunctionResourceEvent {
+  if (typeof event !== 'object' || event === null) return event
+  if (event.type === 'document' || event.type === 'sync-tag-invalidate') return {...toContentLakeEvent(event)}
+  if (event.type === 'schedule') return {...buildScheduledEvent(event), type: 'schedule'}
   return event
 }

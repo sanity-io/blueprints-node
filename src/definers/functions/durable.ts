@@ -1,5 +1,5 @@
 import {type BlueprintDurableConfig, type BlueprintDurableFunctionResource, validateDurableFunction} from '../../index.js'
-import {toContentLakeEvent} from '../../utils/function-events.js'
+import {toContentLakeEvent, toDurableFunctionEvent} from '../../utils/function-events.js'
 import {parseDuration} from '../../utils/parse-duration.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineBaseFunction} from './base.js'
@@ -26,7 +26,7 @@ export function defineDurableFunction(functionConfig: BlueprintDurableConfig): B
   const functionResource: BlueprintDurableFunctionResource = {
     ...defineBaseFunction({...functionConfig, src: src ?? `functions/${name}`}, {skipValidation: true}),
     type: 'sanity.function.durable',
-    ...(event !== undefined && {event: toContentLakeEvent(event)}),
+    ...(event !== undefined && {event: toDurableFunctionEvent(event)}),
     ...(durableTimeout !== undefined && {durableTimeout: parseDuration(durableTimeout, 's')}),
     // TODO: eventually support queue fields once backend supports it
     // ...(concurrency !== undefined && {concurrency}),
