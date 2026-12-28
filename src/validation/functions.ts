@@ -565,7 +565,12 @@ export function validateDurableFunction(functionResource: unknown): BlueprintErr
   }
 
   if ('event' in functionResource) {
-    errors.push(...validateFunctionContentLakeEvent(functionResource.event))
+    const {event} = functionResource
+    if (event && typeof event === 'object' && 'type' in event && event.type === 'schedule') {
+      errors.push(...validateScheduledFunctionEvent(event))
+    } else {
+      errors.push(...validateFunctionContentLakeEvent(event))
+    }
   }
 
   errors.push(...validateFunction(functionResource))
