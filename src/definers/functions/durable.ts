@@ -1,5 +1,5 @@
 import {type BlueprintDurableConfig, type BlueprintDurableFunctionResource, validateDurableFunction} from '../../index.js'
-import {toContentLakeEvent, toDurableFunctionEvent} from '../../utils/function-events.js'
+import {toDurableFunctionEvent} from '../../utils/function-events.js'
 import {parseDuration} from '../../utils/parse-duration.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineBaseFunction} from './base.js'

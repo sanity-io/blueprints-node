@@ -8,7 +8,6 @@ import type {
 import type {
   BlueprintDocumentFunctionConfigEvent,
   BlueprintDocumentFunctionResourceEvent,
-  BlueprintFunctionContentLakeEventConfig,
   BlueprintFunctionResourceContentLakeEvent,
   BlueprintMediaLibraryFunctionResourceEvent,
   BlueprintScheduledFunctionConfigEvent,
