@@ -1,8 +1,13 @@
-import type {BlueprintResource, BlueprintResourceLifecycleConfig, ResourceRef} from '../../index.js'
+import type {
+  BlueprintDurableFunctionEventConfig,
+  BlueprintDurableFunctionResourceEvent,
+  BlueprintResource,
+  BlueprintResourceLifecycleConfig,
+  ResourceRef,
+} from '../../index.js'
 import type {
   BlueprintDocumentFunctionConfigEvent,
   BlueprintDocumentFunctionResourceEvent,
-  BlueprintFunctionContentLakeEventConfig,
   BlueprintFunctionResourceContentLakeEvent,
   BlueprintMediaLibraryFunctionResourceEvent,
   BlueprintScheduledFunctionConfigEvent,
@@ -264,7 +269,7 @@ export interface BlueprintPubSubFunctionResource extends BlueprintBaseFunctionRe
  */
 export interface BlueprintDurableFunctionResource extends BlueprintBaseFunctionResource {
   type: 'sanity.function.durable'
-  event?: BlueprintFunctionResourceContentLakeEvent
+  event?: BlueprintDurableFunctionResourceEvent
   /**
    * Total durable execution timeout in seconds.
    */
@@ -433,7 +438,7 @@ export type BlueprintDurableConfig = Omit<
     /**
      * Trigger configuration
      */
-    event?: BlueprintFunctionContentLakeEventConfig
+    event?: BlueprintDurableFunctionEventConfig
     /**
      * Total durable execution timeout in seconds.
      * @defaultValue 86_400 (24 hours)

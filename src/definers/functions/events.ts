@@ -1,6 +1,8 @@
 import type {
   BlueprintDocumentFunctionConfigEvent,
   BlueprintDocumentFunctionResourceEvent,
+  BlueprintDurableFunctionEventConfig,
+  BlueprintDurableFunctionResourceEvent,
   BlueprintMediaLibraryFunctionResourceEvent,
   BlueprintScheduledFunctionConfigEvent,
   BlueprintScheduledFunctionExplicitResourceEvent,
@@ -16,7 +18,7 @@ import type {
   BlueprintQueueFunctionResource,
 } from '../../types/functions/index.js'
 import {createDebounceObject} from '../../utils/debounce.js'
-import {toDocumentEvent, toSyncTagInvalidateEvent} from '../../utils/function-events.js'
+import {toContentLakeEvent, toDocumentEvent, toSyncTagInvalidateEvent} from '../../utils/function-events.js'
 import {parseScheduledExpression} from '../../utils/schedule-parser.js'
 import {createThrottleObject} from '../../utils/throttle.js'
 import {BASE_EVENT_KEYS} from './base-event.js'
@@ -123,6 +125,23 @@ export function buildQueueFields(
     ...(throttle !== undefined && {throttle: createThrottleObject(throttle)}),
     ...(maxAttempts !== undefined && {maxAttempts}),
   }
+}
+
+/**
+ * For ContentLake events - turns a dataset resource in a Durable event source into the dataset the event listens to.
+ * For Scheduled events - builds a scheduled function event from event properties &
+ * filters out non-event properties and normalizes `expression` to explicit cron fields.
+ * @param event The event options that were passed to a definer
+ * @returns The event of the function resource
+ * @internal
+ */
+export function toDurableFunctionEvent(event: BlueprintDurableFunctionEventConfig): BlueprintDurableFunctionResourceEvent {
+  if (typeof event !== 'object' || event === null) return event
+  if (event.type === 'document' || event.type === 'sync-tag-invalidate') return toContentLakeEvent(event)
+  if (event.type === 'schedule') {
+    return {...buildScheduledEvent(event), type: 'schedule', ...(event?.timezone && {timezone: event.timezone})}
+  }
+  return event
 }
 
 /**

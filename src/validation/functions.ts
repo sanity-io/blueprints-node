@@ -273,9 +273,12 @@ function validateScheduledFunctionEvent(event: unknown): BlueprintError[] {
   const hasExpression = 'expression' in event
 
   if (hasExpression) {
+    // type is only in event of a durable so we can make the message a little cleaner
+    const definer = 'type' in event ? 'defineDurableFunction' : 'defineScheduledFunction'
+
     errors.push({
       type: 'invalid_property',
-      message: 'Cannot specify `expression`. Use `defineScheduledFunction` to convert this to explicit fields',
+      message: `Cannot specify \`expression\`. Use \`${definer}\` to convert this to explicit fields`,
     })
   }
   if (!('minute' in event)) {
@@ -565,7 +568,15 @@ export function validateDurableFunction(functionResource: unknown): BlueprintErr
   }
 
   if ('event' in functionResource) {
-    errors.push(...validateFunctionContentLakeEvent(functionResource.event))
+    const {event} = functionResource
+    if (event && typeof event === 'object' && 'type' in event && event.type === 'schedule') {
+      errors.push(...validateScheduledFunctionEvent(event))
+      if ('timezone' in event) {
+        errors.push(...validateScheduledFunctionTimezone(event.timezone))
+      }
+    } else {
+      errors.push(...validateFunctionContentLakeEvent(event))
+    }
   }
 
   errors.push(...validateFunction(functionResource))
