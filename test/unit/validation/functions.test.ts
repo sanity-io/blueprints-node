@@ -923,6 +923,18 @@ describe('validateDurableFunction', () => {
       })
     })
 
+    test('should return an error if a schedule event has an expression', () => {
+      const errors = functions.validateDurableFunction({
+        name: 'test',
+        type: 'sanity.function.durable',
+        event: {type: 'schedule', expression: '0 9 * * *'},
+      })
+      expect(errors).toContainEqual({
+        type: 'invalid_property',
+        message: 'Cannot specify `expression`. Use `defineDurableFunction` to convert this to explicit fields',
+      })
+    })
+
     test('should return an error if durableTimeout is not a number', () => {
       const errors = functions.validateDurableFunction({
         name: 'test',
