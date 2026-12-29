@@ -95,9 +95,16 @@ export type BlueprintFunctionResourceContentLakeEvent =
   | ({type: 'media-library'} & BlueprintMediaLibraryFunctionResourceEvent)
   | ({type: 'sync-tag-invalidate'} & BlueprintSyncTagInvalidateFunctionResourceEvent)
 
+/**
+ * Union type of all Durable event source configurations
+ * @category Functions Types
+ */
 export type BlueprintDurableFunctionResourceEvent =
   | BlueprintFunctionResourceContentLakeEvent
-  | ({type: 'schedule'} & BlueprintScheduledFunctionResourceEvent)
+  | ({
+      type: 'schedule'
+      timezone?: IanaTimezone
+    } & BlueprintScheduledFunctionResourceEvent)
 
 /**
  * Dataset resource for scoping document functions to specific datasets
@@ -150,7 +157,7 @@ export type BlueprintFunctionContentLakeEventConfig =
 
 /**
  * Durable event source configuration
- * @category Durable Function Types
+ * @category Functions Types
  */
 export type BlueprintDurableFunctionEventConfig =
   | BlueprintFunctionContentLakeEventConfig

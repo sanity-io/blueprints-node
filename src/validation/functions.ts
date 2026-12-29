@@ -568,6 +568,9 @@ export function validateDurableFunction(functionResource: unknown): BlueprintErr
     const {event} = functionResource
     if (event && typeof event === 'object' && 'type' in event && event.type === 'schedule') {
       errors.push(...validateScheduledFunctionEvent(event))
+      if ('timezone' in event) {
+        errors.push(...validateScheduledFunctionTimezone(event.timezone))
+      }
     } else {
       errors.push(...validateFunctionContentLakeEvent(event))
     }

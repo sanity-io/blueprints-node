@@ -27,6 +27,14 @@ describe('defineDurableFunction', () => {
       expect(fn.event).toEqual({type: 'document', on: ['create'], filter: "_type == 'article'"})
     })
 
+    test('should create a durable function with a schedule event', () => {
+      const fn = defineDurableFunction({
+        name: 'test',
+        event: {type: 'schedule', expression: 'every day at 9am'},
+      })
+      expect(fn.event).toEqual({type: 'schedule', minute: '0', hour: '9', dayOfMonth: '*', month: '*', dayOfWeek: '*'})
+    })
+
     // TODO: eventually support queue props w/ durables once backend supports it
     // test('should create a durable function with optional concurrency', () => {
     //   const fn = defineDurableFunction({

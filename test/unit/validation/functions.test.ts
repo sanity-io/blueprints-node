@@ -879,6 +879,15 @@ describe('validateDurableFunction', () => {
       })
       expect(errors).toStrictEqual([])
     })
+
+    test('should accept a durable function with a schedule event', () => {
+      const errors = functions.validateDurableFunction({
+        name: 'test',
+        type: 'sanity.function.durable',
+        event: {type: 'schedule', minute: '0', hour: '9', dayOfMonth: '*', month: '*', dayOfWeek: '*'},
+      })
+      expect(errors).toStrictEqual([])
+    })
   })
 
   describe('sad paths', () => {
@@ -899,6 +908,18 @@ describe('validateDurableFunction', () => {
       expect(errors).toContainEqual({
         type: 'invalid_value',
         message: '`event.type` must be either `document`, `sync-tag-invalidate`, or `media-library`',
+      })
+    })
+
+    test('should return an error if a schedule event is missing a cron field', () => {
+      const errors = functions.validateDurableFunction({
+        name: 'test',
+        type: 'sanity.function.durable',
+        event: {type: 'schedule', hour: '9', dayOfMonth: '*', month: '*', dayOfWeek: '*'},
+      })
+      expect(errors).toContainEqual({
+        type: 'missing_parameter',
+        message: '`minute` must be provided',
       })
     })
 

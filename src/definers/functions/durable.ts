@@ -1,17 +1,24 @@
 import {type BlueprintDurableConfig, type BlueprintDurableFunctionResource, validateDurableFunction} from '../../index.js'
-import {toDurableFunctionEvent} from '../../utils/function-events.js'
 import {parseDuration} from '../../utils/parse-duration.js'
 import {runValidation} from '../../utils/validation.js'
 import {defineBaseFunction} from './base.js'
+import {toDurableFunctionEvent} from './events.js'
 
 /**
  * Defines a durable function resource.
  *
- * @example
+ * @example Document event
  * ```ts
  * defineDurableFunction({
  *   name: 'daily-cleanup',
  *   event: {type: 'document', on: ['create'], filter: "_type == 'post'"},
+ * })
+ * ```
+ * @example Schedule event
+ * ```ts
+ * defineDurableFunction({
+ *   name: 'daily-cleanup',
+ *   event: {type: 'schedule', expression: 'every day at 9am'},
  * })
  * ```
  *
