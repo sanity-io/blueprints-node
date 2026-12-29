@@ -138,7 +138,9 @@ export function buildQueueFields(
 export function toDurableFunctionEvent(event: BlueprintDurableFunctionEventConfig): BlueprintDurableFunctionResourceEvent {
   if (typeof event !== 'object' || event === null) return event
   if (event.type === 'document' || event.type === 'sync-tag-invalidate') return toContentLakeEvent(event)
-  if (event.type === 'schedule') return {...buildScheduledEvent(event), type: 'schedule'}
+  if (event.type === 'schedule') {
+    return {...buildScheduledEvent(event), type: 'schedule', ...(event?.timezone && {timezone: event.timezone})}
+  }
   return event
 }
 
